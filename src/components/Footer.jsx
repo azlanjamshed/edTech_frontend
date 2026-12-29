@@ -22,6 +22,12 @@ export const Footer = () => (
         <Link to="/my-courses" className="transition-colors hover:text-cobalt">
           My Library
         </Link>
+        <Link to="/privacy-policy" className="transition-colors hover:text-cobalt">
+          Privacy Policy
+        </Link>
+        <Link to="/terms-and-conditions" className="transition-colors hover:text-cobalt">
+          Terms &amp; Conditions
+        </Link>
         <Link to="/login" className="transition-colors hover:text-cobalt">
           Log in
         </Link>

@@ -17,6 +17,8 @@ import PdfReaderPage from './pages/PdfReaderPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
 import AdminManageCoursesPage from './pages/AdminManageCoursesPage';
 import AdminUploadCoursePage from './pages/AdminUploadCoursePage';
+import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
+import TermsPage from './pages/TermsPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 const AppShell = () => {
@@ -37,6 +39,10 @@ const AppShell = () => {
           <Route path="/course/:slug" element={<CourseDetailPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+          <Route path="/privacy" element={<PrivacyPolicyPage />} />
+          <Route path="/terms-and-conditions" element={<TermsPage />} />
+          <Route path="/terms" element={<TermsPage />} />
 
           {/* Authenticated Student Routes */}
           <Route
