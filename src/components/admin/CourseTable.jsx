@@ -11,6 +11,7 @@ export const CourseTable = ({ courses, onTogglePublish, onArchive, onUpdate, bus
   const [editPages, setEditPages] = useState('');
   const [editShortDesc, setEditShortDesc] = useState('');
   const [editPdf, setEditPdf] = useState(null);
+  const [editSolutionPdf, setEditSolutionPdf] = useState(null);
   const [saving, setSaving] = useState(false);
 
   const openEdit = (course) => {
@@ -20,6 +21,7 @@ export const CourseTable = ({ courses, onTogglePublish, onArchive, onUpdate, bus
     setEditPages(course.page_count ? String(course.page_count) : '');
     setEditShortDesc(course.short_desc);
     setEditPdf(null);
+    setEditSolutionPdf(null);
   };
 
   const handleSave = async (e) => {
@@ -33,6 +35,7 @@ export const CourseTable = ({ courses, onTogglePublish, onArchive, onUpdate, bus
       if (editPages) fd.append('page_count', editPages);
       fd.append('short_desc', editShortDesc.trim());
       if (editPdf) fd.append('pdf', editPdf);
+      if (editSolutionPdf) fd.append('solution_pdf', editSolutionPdf);
       await onUpdate(editing.id, fd);
       setEditing(null);
     } finally {
@@ -69,7 +72,11 @@ export const CourseTable = ({ courses, onTogglePublish, onArchive, onUpdate, bus
                       <div className="min-w-0">
                         <p className="truncate font-bold text-ink">{course.title}</p>
                         <p className="truncate text-xs text-ink/60">
-                          /{course.slug} {course.page_count ? `• ${course.page_count}p` : ''}
+                          /{course.slug}{' '}
+                          {course.page_count ? `• ${course.page_count}p` : ''}
+                          {course.has_solutions
+                            ? ` + ${course.solution_page_count || ''}p Solutions`
+                            : ''}
                         </p>
                       </div>
                     </div>
@@ -210,13 +217,27 @@ export const CourseTable = ({ courses, onTogglePublish, onArchive, onUpdate, bus
 
               <div>
                 <label className="mb-1 block text-xs font-semibold text-ink">
-                  Replace Private PDF (optional)
+                  Replace Main Private PDF (optional)
                 </label>
                 <input
                   type="file"
                   accept="application/pdf"
                   onChange={(e) => setEditPdf(e.target.files?.[0] || null)}
                   className="block w-full text-xs text-ink/75 file:mr-3 file:rounded-lg file:border-0 file:bg-stone-100 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-ink hover:file:bg-stone-200"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-ink">
+                  {editing.has_solutions
+                    ? 'Replace Bundled Solutions PDF (optional)'
+                    : 'Attach Bundled Solutions PDF (optional)'}
+                </label>
+                <input
+                  type="file"
+                  accept="application/pdf"
+                  onChange={(e) => setEditSolutionPdf(e.target.files?.[0] || null)}
+                  className="block w-full text-xs text-ink/75 file:mr-3 file:rounded-lg file:border-0 file:bg-limeSoft file:px-3 file:py-2 file:text-xs file:font-semibold file:text-ink hover:file:bg-limehl"
                 />
               </div>
 

@@ -26,8 +26,14 @@ export const ENDPOINTS = {
 
   STUDENT: {
     MY_COURSES: '/my-courses',
-    STREAM: (pdfId) => `/downloads/${encodeURIComponent(pdfId)}/stream`,
-    DOWNLOAD: (pdfId) => `/downloads/${encodeURIComponent(pdfId)}`,
+    STREAM: (pdfId, doc = 'questions') =>
+      doc === 'solutions'
+        ? `/downloads/${encodeURIComponent(pdfId)}/stream?doc=solutions`
+        : `/downloads/${encodeURIComponent(pdfId)}/stream`,
+    DOWNLOAD: (pdfId, doc = 'questions') =>
+      doc === 'solutions'
+        ? `/downloads/${encodeURIComponent(pdfId)}?doc=solutions`
+        : `/downloads/${encodeURIComponent(pdfId)}`,
   },
 
   REFERRALS: {

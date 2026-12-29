@@ -41,9 +41,13 @@ export const MyCoursesPage = () => {
     };
   }, []);
 
-  const handleOpenReader = (course) => {
-    navigate(`/reader/${course.pdf_id}`, {
-      state: { title: course.title },
+  const handleOpenReader = (course, doc = 'questions') => {
+    const query = doc === 'solutions' ? '?doc=solutions' : '';
+    navigate(`/reader/${course.pdf_id}${query}`, {
+      state: {
+        title: course.title,
+        hasSolutions: Boolean(course.has_solutions),
+      },
     });
   };
 
@@ -141,6 +145,9 @@ export const MyCoursesPage = () => {
         <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {courses.map((course) => {
             const saved = readSavedProgress(course.pdf_id);
+            const savedSol = course.has_solutions
+              ? readSavedProgress(`${course.pdf_id}_solutions`)
+              : null;
             const progressPct = saved
               ? Math.min(100, Math.round((saved.page / saved.numPages) * 100))
               : 0;
@@ -156,10 +163,15 @@ export const MyCoursesPage = () => {
                   className="aspect-[16/10] w-full border-b border-stone-200 object-cover"
                 />
                 <div className="flex flex-1 flex-col p-5">
-                  <div className="flex items-center justify-between gap-2">
-                    <Badge tone={course.category === 'ROADMAP' ? 'blue' : 'violet'}>
-                      {categoryLabel(course.category)}
-                    </Badge>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Badge tone={course.category === 'ROADMAP' ? 'blue' : 'violet'}>
+                        {categoryLabel(course.category)}
+                      </Badge>
+                      {course.has_solutions && (
+                        <Badge tone="lime">2-PDF Pack</Badge>
+                      )}
+                    </div>
                     <span className="text-[11px] text-ink/55">
                       Unlocked {formatDate(course.granted_at)}
                     </span>
@@ -176,9 +188,9 @@ export const MyCoursesPage = () => {
                     <div className="mt-4">
                       <div className="flex items-center justify-between text-[11px] font-semibold">
                         <span className="text-cobalt">
-                          Page {saved.page} / {saved.numPages}
+                          Questions: Page {saved.page} / {saved.numPages}
                         </span>
-                        <span className="font-mono text-ink/65">{progressPct}% read</span>
+                        <span className="font-mono text-ink/65">{progressPct}%</span>
                       </div>
                       <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-stone-100">
                         <div
@@ -189,25 +201,60 @@ export const MyCoursesPage = () => {
                     </div>
                   )}
 
+                  {savedSol && (
+                    <p className="mt-2 text-[11px] font-medium text-ink/65">
+                      Solutions last read: <strong className="text-ink">Page {savedSol.page}/{savedSol.numPages}</strong>
+                    </p>
+                  )}
+
                   <div className="mt-4 flex items-center justify-between text-[11px] text-ink/65">
-                    <span>{course.page_count ? `${course.page_count} pages` : 'PDF Edition'}</span>
+                    <span>
+                      {course.has_solutions && course.page_count && course.solution_page_count
+                        ? `${course.page_count}p Qs + ${course.solution_page_count}p Solutions`
+                        : course.page_count
+                        ? `${course.page_count} pages`
+                        : 'PDF Edition'}
+                    </span>
                     <span className="font-semibold text-ink">
                       Paid {formatINR(course.paid_amount_paise ?? course.price_paise)}
                     </span>
                   </div>
 
                   <div className="mt-4 border-t border-stone-200 pt-4">
-                    <Button
-                      variant="primary"
-                      size="sm"
-                      onClick={() => handleOpenReader(course)}
-                      className="w-full"
-                    >
-                      <Eye className="h-4 w-4" />
-                      {saved && saved.page > 1
-                        ? `Resume at Page ${saved.page}`
-                        : 'Read PDF Online'}
-                    </Button>
+                    {course.has_solutions ? (
+                      <div className="grid grid-cols-2 gap-2">
+                        <Button
+                          variant="primary"
+                          size="sm"
+                          onClick={() => handleOpenReader(course, 'questions')}
+                          className="w-full"
+                        >
+                          <Eye className="h-3.5 w-3.5" />
+                          Questions PDF
+                        </Button>
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => handleOpenReader(course, 'solutions')}
+                          className="w-full"
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5 text-mintDeep" />
+                          Solutions PDF
+                        </Button>
+                      </div>
+                    ) : (
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={() => handleOpenReader(course, 'questions')}
+                        className="w-full"
+                      >
+                        <Eye className="h-4 w-4" />
+                        {saved && saved.page > 1
+                          ? `Resume at Page ${saved.page}`
+                          : 'Read PDF Online'}
+                      </Button>
+                    )}
                   </div>
                 </div>
               </div>

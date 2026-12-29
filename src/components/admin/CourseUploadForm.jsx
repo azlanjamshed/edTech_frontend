@@ -88,6 +88,7 @@ export const CourseUploadForm = ({ onSubmit, submitting = false, error = '' }) =
   const [thumbnail, setThumbnail] = useState(null);
   const [preview, setPreview] = useState(null);
   const [pdf, setPdf] = useState(null);
+  const [solutionPdf, setSolutionPdf] = useState(null);
   const [localError, setLocalError] = useState('');
 
   const handleSubmit = (e) => {
@@ -120,6 +121,7 @@ export const CourseUploadForm = ({ onSubmit, submitting = false, error = '' }) =
     formData.append('thumbnail', thumbnail);
     if (preview) formData.append('preview', preview);
     formData.append('pdf', pdf);
+    if (solutionPdf) formData.append('solution_pdf', solutionPdf);
 
     onSubmit(formData);
   };
@@ -226,7 +228,7 @@ export const CourseUploadForm = ({ onSubmit, submitting = false, error = '' }) =
       </div>
 
       {/* File uploads */}
-      <div className="grid gap-4 border-t border-stone-200 pt-6 md:grid-cols-3">
+      <div className="grid gap-4 border-t border-stone-200 pt-6 md:grid-cols-2">
         <FileDropZone
           label="Cover Thumbnail"
           badgeText="Public"
@@ -247,7 +249,7 @@ export const CourseUploadForm = ({ onSubmit, submitting = false, error = '' }) =
           icon={FileText}
         />
         <FileDropZone
-          label="Full Paid PDF"
+          label="Full Paid PDF (Questions / Notes)"
           badgeText="Private Bucket"
           hint="Student-only full PDF (max 100MB)"
           accept="application/pdf"
@@ -255,6 +257,15 @@ export const CourseUploadForm = ({ onSubmit, submitting = false, error = '' }) =
           onSelect={setPdf}
           icon={Lock}
           required
+        />
+        <FileDropZone
+          label="Bundled Solutions / Answer PDF"
+          badgeText="Optional • Private"
+          hint="Unlocked automatically alongside the main PDF (max 100MB)"
+          accept="application/pdf"
+          file={solutionPdf}
+          onSelect={setSolutionPdf}
+          icon={CheckCircle2}
         />
       </div>
 

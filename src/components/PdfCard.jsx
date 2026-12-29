@@ -22,9 +22,16 @@ export const PdfCard = ({ course }) => {
 
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-center justify-between gap-2">
-          <span className="inline-block rounded-full border border-cobalt/20 bg-[#F0EEFB] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-cobalt">
-            {categoryLabel(course.category)}
-          </span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="inline-block rounded-full border border-cobalt/20 bg-[#F0EEFB] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-cobalt">
+              {categoryLabel(course.category)}
+            </span>
+            {course.has_solutions && (
+              <span className="inline-block rounded-full border border-limeBorder/70 bg-limeSoft px-2 py-0.5 text-[10px] font-semibold text-ink">
+                + Solutions
+              </span>
+            )}
+          </div>
           <div className="flex items-center gap-2.5 text-xs text-ink/65">
             <span className="inline-flex items-center gap-1">
               <Users className="h-3.5 w-3.5 text-cobalt" />
@@ -33,7 +40,9 @@ export const PdfCard = ({ course }) => {
             {course.page_count && (
               <span className="inline-flex items-center gap-1 font-mono text-[11px]">
                 <FileText className="h-3.5 w-3.5 text-ink/50" />
-                {course.page_count}p
+                {course.has_solutions && course.solution_page_count
+                  ? `${course.page_count + course.solution_page_count}p`
+                  : `${course.page_count}p`}
               </span>
             )}
           </div>

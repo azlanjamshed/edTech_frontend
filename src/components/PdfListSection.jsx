@@ -32,7 +32,7 @@ const FlagshipCourseSpotlight = ({ course }) => {
       <div className="flex flex-col justify-between lg:col-span-7">
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center rounded-full border border-limeBorder/70 bg-limehl px-3 py-0.5 text-[11px] font-semibold text-ink">
-            Featured Pack
+            {course.has_solutions ? '2-PDF Pack • Questions + Solutions' : 'Featured Pack'}
           </span>
           <span className="rounded-full border border-cobalt/20 bg-[#F0EEFB] px-3 py-0.5 text-[11px] font-semibold text-cobalt">
             {categoryLabel(course.category)}
@@ -56,7 +56,15 @@ const FlagshipCourseSpotlight = ({ course }) => {
           {course.page_count && (
             <span className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-paper px-3 py-1.5 font-mono text-[11px] font-medium">
               <FileText className="h-3.5 w-3.5 text-cobalt" />
-              {course.page_count} Pages
+              {course.has_solutions && course.solution_page_count
+                ? `${course.page_count}p Qs + ${course.solution_page_count}p Solutions`
+                : `${course.page_count} Pages`}
+            </span>
+          )}
+          {course.has_solutions && (
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-limeBorder/70 bg-limeSoft px-3 py-1.5 text-[11px] font-semibold text-ink">
+              <CheckCircle2 className="h-3.5 w-3.5 text-mintDeep" />
+              Answer PDF Included Free
             </span>
           )}
           <span className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-paper px-3 py-1.5 text-[11px] font-medium">

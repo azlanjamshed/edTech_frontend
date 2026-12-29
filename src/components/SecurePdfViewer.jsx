@@ -205,6 +205,7 @@ export const SecurePdfViewer = ({
   title = 'Protected PDF Reader',
   watermarkText = '',
   badgeLabel = 'View-Only • Protected',
+  headerControls = null,
   onBack,
   onClose,
   isModal = false,
@@ -236,6 +237,10 @@ export const SecurePdfViewer = ({
     },
     [numPages]
   );
+
+  useEffect(() => {
+    setResolvedTitle(title);
+  }, [title]);
 
   // Sync page input & persist reading progress
   useEffect(() => {
@@ -452,6 +457,8 @@ export const SecurePdfViewer = ({
 
         {/* Navigation, Comfort Theme & Zoom Controls */}
         <div className="flex flex-wrap items-center gap-2">
+          {headerControls}
+
           {/* Reading Comfort Mode Switcher */}
           <div className="hidden items-center gap-0.5 rounded-full border border-white/15 bg-white/5 p-0.5 md:flex">
             {THEMES.map(({ key, label, icon: Icon }) => (

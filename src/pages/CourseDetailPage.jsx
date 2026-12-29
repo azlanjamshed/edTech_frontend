@@ -177,10 +177,18 @@ export const CourseDetailPage = () => {
                 {isRoadmap ? <Map className="h-3 w-3" /> : <BookOpen className="h-3 w-3" />}
                 {categoryLabel(course.category)}
               </Badge>
+              {course.has_solutions && (
+                <Badge tone="lime">
+                  <CheckCircle2 className="h-3 w-3 text-mintDeep" />
+                  2-PDF Pack: Questions + Solutions
+                </Badge>
+              )}
               {course.page_count && (
                 <Badge tone="slate">
                   <FileText className="h-3 w-3" />
-                  {course.page_count} Pages
+                  {course.has_solutions && course.solution_page_count
+                    ? `${course.page_count}p Qs + ${course.solution_page_count}p Solutions`
+                    : `${course.page_count} Pages`}
                 </Badge>
               )}
               <Badge tone="emerald">
@@ -197,6 +205,43 @@ export const CourseDetailPage = () => {
               {course.title}
             </h1>
             <p className="mt-3 text-base leading-relaxed text-ink/75">{course.short_desc}</p>
+
+            {course.has_solutions && (
+              <div className="mt-7 rounded-2xl border border-limeBorder/70 bg-limeSoft/60 p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-ink">
+                    Included in This Pack (2 Protected PDFs)
+                  </h2>
+                  <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-mintDeep border border-limeBorder/70">
+                    1 Purchase Unlocks Both
+                  </span>
+                </div>
+                <div className="mt-3.5 grid gap-3 sm:grid-cols-2">
+                  <div className="flex items-start gap-3 rounded-xl border border-stone-200 bg-white p-3.5">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F0EEFB] text-cobalt">
+                      <FileText className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <p className="text-xs font-bold text-ink">1. Questions Workbook PDF</p>
+                      <p className="mt-0.5 text-[11px] text-ink/65">
+                        {course.page_count ? `${course.page_count} pages • ` : ''}Exam-style MCQ &amp; NAT set
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3 rounded-xl border border-stone-200 bg-white p-3.5">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-limeSoft text-mintDeep">
+                      <CheckCircle2 className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <p className="text-xs font-bold text-ink">2. Complete Solutions PDF</p>
+                      <p className="mt-0.5 text-[11px] text-ink/65">
+                        {course.solution_page_count ? `${course.solution_page_count} pages • ` : ''}Step-by-step answers &amp; key
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
 
             <div className="mt-8 rounded-2xl border border-stone-200 bg-white p-6 shadow-card">
               <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-cobalt">
@@ -296,12 +341,43 @@ export const CourseDetailPage = () => {
 
             <div className="mt-6 space-y-3">
               {isEnrolled ? (
-                <Link to="/my-courses" className="block">
-                  <Button variant="primary" size="lg" className="w-full">
-                    <CheckCircle2 className="h-5 w-5" />
-                    Open in My Courses
-                  </Button>
-                </Link>
+                course.has_solutions ? (
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <Button
+                      variant="primary"
+                      size="md"
+                      onClick={() =>
+                        navigate(`/reader/${course.id}`, {
+                          state: { title: course.title, hasSolutions: true },
+                        })
+                      }
+                      className="w-full"
+                    >
+                      <BookOpen className="h-4 w-4" />
+                      Read Questions
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="md"
+                      onClick={() =>
+                        navigate(`/reader/${course.id}?doc=solutions`, {
+                          state: { title: course.title, hasSolutions: true },
+                        })
+                      }
+                      className="w-full"
+                    >
+                      <CheckCircle2 className="h-4 w-4 text-mintDeep" />
+                      Read Solutions
+                    </Button>
+                  </div>
+                ) : (
+                  <Link to="/my-courses" className="block">
+                    <Button variant="primary" size="lg" className="w-full">
+                      <CheckCircle2 className="h-5 w-5" />
+                      Open in My Library
+                    </Button>
+                  </Link>
+                )
               ) : (
                 <Button
                   variant="primary"
@@ -337,7 +413,11 @@ export const CourseDetailPage = () => {
             <div className="mt-6 space-y-3 border-t border-stone-200 pt-5 text-sm text-ink/75">
               <div className="flex items-start gap-2.5">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-limeDark" />
-                <span>Instant unlock inside your personal My Courses portal</span>
+                <span>
+                  {course.has_solutions
+                    ? 'Instant unlock of BOTH Questions & Solutions PDFs in your library'
+                    : 'Instant unlock inside your personal My Library portal'}
+                </span>
               </div>
               <div className="flex items-start gap-2.5">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-cobalt" />
