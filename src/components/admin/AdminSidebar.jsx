@@ -10,9 +10,9 @@ const LINKS = [
 
 export const AdminSidebar = () => {
   return (
-    <aside className="w-full shrink-0 border-b border-slate-200 bg-white lg:w-64 lg:border-b-0 lg:border-r lg:min-h-[calc(100vh-4rem)]">
+    <aside className="w-full shrink-0 border-b border-stone-300 bg-white lg:min-h-[calc(100vh-4rem)] lg:w-64 lg:border-b-0 lg:border-r">
       <div className="p-4 sm:p-5">
-        <p className="mb-3 px-3 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
+        <p className="mb-3 px-3 text-[11px] font-bold uppercase tracking-[0.14em] text-ink/50">
           Admin Console
         </p>
         <nav className="flex flex-row gap-1.5 overflow-x-auto lg:flex-col">
@@ -24,8 +24,8 @@ export const AdminSidebar = () => {
               className={({ isActive }) =>
                 `flex shrink-0 items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
                   isActive
-                    ? 'bg-ink text-white shadow-sm'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-ink'
+                    ? 'border border-limeBorder/80 bg-limehl text-ink shadow-sm'
+                    : 'text-ink/75 hover:bg-stone-100 hover:text-ink'
                 }`
               }
             >
@@ -35,10 +35,10 @@ export const AdminSidebar = () => {
           ))}
         </nav>
 
-        <div className="mt-6 hidden border-t border-slate-100 pt-4 lg:block">
+        <div className="mt-6 hidden border-t border-stone-200 pt-4 lg:block">
           <Link
             to="/"
-            className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-slate-500 hover:bg-slate-50 hover:text-ink"
+            className="flex items-center gap-2 rounded-full px-3 py-2 text-xs font-semibold text-ink/65 hover:bg-stone-100 hover:text-cobalt"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to Storefront

@@ -1,35 +1,33 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Lock, PenTool } from 'lucide-react';
+import { BookOpen } from 'lucide-react';
 
 export const Footer = () => (
-  <footer className="border-t border-slate-200 bg-white">
-    <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 py-10 sm:flex-row sm:items-center sm:px-6">
-      <div>
-        <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-ink text-amber-300">
-            <PenTool className="h-3.5 w-3.5" />
-          </span>
-          <span className="font-serif text-base font-bold text-ink">NotesForge</span>
-        </div>
-        <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-500">
-          <Lock className="h-3 w-3 text-emerald-600" />
-          All full PDFs are stored privately and served via 5-minute signed student URLs.
-        </p>
+  <footer className="mt-20 border-t border-stone-200 bg-white">
+    <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-4 py-8 text-xs text-ink/70 sm:flex-row sm:items-center sm:px-6">
+      <div className="flex items-center gap-2 font-semibold text-ink">
+        <span className="flex h-6 w-6 items-center justify-center rounded-lg border border-limeBorder/70 bg-limehl text-cobalt">
+          <BookOpen className="h-3.5 w-3.5" />
+        </span>
+        <span>NotesForge &bull; Focused Online Study Library</span>
       </div>
 
-      <div className="flex flex-wrap items-center gap-5 text-xs font-medium text-slate-600">
-        <a href="/#catalog" className="hover:text-ink">
-          Catalog
+      <div className="flex flex-wrap items-center gap-6 font-medium text-ink/80">
+        <a href="/#catalog" className="transition-colors hover:text-cobalt">
+          Resources
         </a>
-        <Link to="/my-courses" className="hover:text-ink">
-          My Courses
+        <a href="/#try-pyq" className="transition-colors hover:text-cobalt">
+          Practice
+        </a>
+        <Link to="/my-courses" className="transition-colors hover:text-cobalt">
+          My Library
         </Link>
-        <Link to="/login" className="hover:text-ink">
-          Login
+        <Link to="/login" className="transition-colors hover:text-cobalt">
+          Log in
         </Link>
-        <span className="text-slate-400">© {new Date().getFullYear()} NotesForge</span>
       </div>
+
+      <div className="text-ink/55">&copy; {new Date().getFullYear()} NotesForge</div>
     </div>
   </footer>
 );

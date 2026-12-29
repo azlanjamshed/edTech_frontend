@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import apiClient, { getStoredToken, setStoredToken } from '../api/apiClient';
 import { ENDPOINTS } from '../api/endpoints';
+import { clearStoredReferralCode, getStoredReferralCode } from '../utils/referral';
 
 const AuthContext = createContext(null);
 
@@ -39,13 +40,32 @@ export const AuthProvider = ({ children }) => {
     return loggedInUser;
   };
 
-  const register = async (name, email, password) => {
-    const res = await apiClient.post(ENDPOINTS.AUTH.REGISTER, { name, email, password });
+  const register = async (name, email, password, referralCode = '') => {
+    const code = (referralCode || getStoredReferralCode()).trim();
+    const payload = { name, email, password };
+    if (code) payload.referralCode = code;
+
+    const res = await apiClient.post(ENDPOINTS.AUTH.REGISTER, payload);
     const { user: newUser, token } = res.data.data;
     setStoredToken(token);
+    clearStoredReferralCode();
     setUser(newUser);
     setEnrolledCount(0);
     return newUser;
+  };
+
+  const loginWithGoogle = async (credential, referralCode = '') => {
+    const code = (referralCode || getStoredReferralCode()).trim();
+    const payload = { credential };
+    if (code) payload.referralCode = code;
+
+    const res = await apiClient.post(ENDPOINTS.AUTH.GOOGLE, payload);
+    const { user: googleUser, token } = res.data.data;
+    setStoredToken(token);
+    clearStoredReferralCode();
+    setUser(googleUser);
+    refreshUser();
+    return googleUser;
   };
 
   const logout = async () => {
@@ -67,6 +87,7 @@ export const AuthProvider = ({ children }) => {
     isAdmin: user?.role === 'ADMIN',
     login,
     register,
+    loginWithGoogle,
     logout,
     refreshUser,
   };

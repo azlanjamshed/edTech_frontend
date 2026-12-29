@@ -25,10 +25,10 @@ const FileDropZone = ({
     <div>
       <div className="mb-1.5 flex items-center justify-between">
         <label className="text-sm font-semibold text-ink">
-          {label} {required && <span className="text-red-500">*</span>}
+          {label} {required && <span className="text-rose-500">*</span>}
         </label>
         {badgeText && (
-          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-600">
+          <span className="rounded-full bg-stone-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-ink/70">
             {badgeText}
           </span>
         )}
@@ -43,10 +43,10 @@ const FileDropZone = ({
         onDrop={handleDrop}
         className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-4 py-6 text-center transition-colors ${
           dragging
-            ? 'border-ink bg-amber-50/60'
+            ? 'border-cobalt bg-cobalt/5'
             : file
-            ? 'border-emerald-300 bg-emerald-50/50'
-            : 'border-slate-300 bg-slate-50/60 hover:border-slate-400 hover:bg-slate-50'
+            ? 'border-limeDark bg-limehl/15'
+            : 'border-stone-300 bg-paper hover:border-cobalt/60 hover:bg-white'
         }`}
       >
         <input
@@ -57,19 +57,19 @@ const FileDropZone = ({
         />
         {file ? (
           <>
-            <CheckCircle2 className="h-7 w-7 text-emerald-600" />
+            <CheckCircle2 className="h-7 w-7 text-limeDark" />
             <p className="mt-2 max-w-full truncate text-xs font-bold text-ink">{file.name}</p>
-            <p className="mt-0.5 text-[11px] text-slate-500">
+            <p className="mt-0.5 text-[11px] text-ink/60">
               {(file.size / (1024 * 1024)).toFixed(2)} MB • Click to replace
             </p>
           </>
         ) : (
           <>
-            <Icon className="h-7 w-7 text-slate-400" />
+            <Icon className="h-7 w-7 text-stone-400" />
             <p className="mt-2 text-xs font-semibold text-ink">
-              Drop file here or <span className="underline">browse</span>
+              Drop file here or <span className="text-cobalt underline">browse</span>
             </p>
-            <p className="mt-0.5 text-[11px] text-slate-500">{hint}</p>
+            <p className="mt-0.5 text-[11px] text-ink/60">{hint}</p>
           </>
         )}
       </label>
@@ -137,7 +137,7 @@ export const CourseUploadForm = ({ onSubmit, submitting = false, error = '' }) =
       <div className="grid gap-5 md:grid-cols-2">
         <div className="md:col-span-2">
           <label className="mb-1.5 block text-sm font-semibold text-ink">
-            Course Title <span className="text-red-500">*</span>
+            Course Title <span className="text-rose-500">*</span>
           </label>
           <input
             type="text"
@@ -146,20 +146,20 @@ export const CourseUploadForm = ({ onSubmit, submitting = false, error = '' }) =
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g., DSA Complete Handwritten Notes"
-            className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm focus:border-ink focus:outline-none"
+            className="w-full rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm text-ink placeholder:text-stone-400 focus:border-cobalt focus:outline-none"
           />
         </div>
 
         <div>
           <label className="mb-1.5 block text-sm font-semibold text-ink">
-            Category <span className="text-red-500">*</span>
+            Category <span className="text-rose-500">*</span>
           </label>
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm focus:border-ink focus:outline-none"
+            className="w-full rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm text-ink focus:border-cobalt focus:outline-none"
           >
-            <option value="HANDWRITTEN_NOTES">Handwritten Notes</option>
+            <option value="HANDWRITTEN_NOTES">Handwritten Notes &amp; PYQs</option>
             <option value="ROADMAP">Career Roadmap</option>
           </select>
         </div>
@@ -167,7 +167,7 @@ export const CourseUploadForm = ({ onSubmit, submitting = false, error = '' }) =
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="mb-1.5 block text-sm font-semibold text-ink">
-              Price (₹ INR) <span className="text-red-500">*</span>
+              Price (₹ INR) <span className="text-rose-500">*</span>
             </label>
             <input
               type="number"
@@ -177,7 +177,7 @@ export const CourseUploadForm = ({ onSubmit, submitting = false, error = '' }) =
               value={priceRupees}
               onChange={(e) => setPriceRupees(e.target.value)}
               placeholder="199"
-              className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm focus:border-ink focus:outline-none"
+              className="w-full rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm text-ink placeholder:text-stone-400 focus:border-cobalt focus:outline-none"
             />
           </div>
           <div>
@@ -187,15 +187,15 @@ export const CourseUploadForm = ({ onSubmit, submitting = false, error = '' }) =
               min="1"
               value={pageCount}
               onChange={(e) => setPageCount(e.target.value)}
-              placeholder="85"
-              className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm focus:border-ink focus:outline-none"
+              placeholder="Auto-detected"
+              className="w-full rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm text-ink placeholder:text-stone-400 focus:border-cobalt focus:outline-none"
             />
           </div>
         </div>
 
         <div className="md:col-span-2">
           <label className="mb-1.5 block text-sm font-semibold text-ink">
-            Short Description <span className="text-red-500">*</span>
+            Short Description <span className="text-rose-500">*</span>
           </label>
           <input
             type="text"
@@ -205,13 +205,13 @@ export const CourseUploadForm = ({ onSubmit, submitting = false, error = '' }) =
             value={shortDesc}
             onChange={(e) => setShortDesc(e.target.value)}
             placeholder="Crisp one-line summary shown on storefront cards..."
-            className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm focus:border-ink focus:outline-none"
+            className="w-full rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm text-ink placeholder:text-stone-400 focus:border-cobalt focus:outline-none"
           />
         </div>
 
         <div className="md:col-span-2">
           <label className="mb-1.5 block text-sm font-semibold text-ink">
-            Full Description &amp; Table of Contents <span className="text-red-500">*</span>
+            Full Description &amp; Table of Contents <span className="text-rose-500">*</span>
           </label>
           <textarea
             required
@@ -220,13 +220,13 @@ export const CourseUploadForm = ({ onSubmit, submitting = false, error = '' }) =
             value={fullDesc}
             onChange={(e) => setFullDesc(e.target.value)}
             placeholder="Explain what topics are covered, diagrams included, and who this PDF is for..."
-            className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm leading-relaxed focus:border-ink focus:outline-none"
+            className="w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-sm leading-relaxed text-ink placeholder:text-stone-400 focus:border-cobalt focus:outline-none"
           />
         </div>
       </div>
 
       {/* File uploads */}
-      <div className="grid gap-4 border-t border-slate-200 pt-6 md:grid-cols-3">
+      <div className="grid gap-4 border-t border-stone-200 pt-6 md:grid-cols-3">
         <FileDropZone
           label="Cover Thumbnail"
           badgeText="Public"
@@ -239,8 +239,8 @@ export const CourseUploadForm = ({ onSubmit, submitting = false, error = '' }) =
         />
         <FileDropZone
           label="Sample Preview PDF"
-          badgeText="Optional"
-          hint="Watermarked 2-3 pages (max 20MB)"
+          badgeText="Auto if blank"
+          hint="Auto-generates 3-page watermarked sample if skipped (max 20MB)"
           accept="application/pdf"
           file={preview}
           onSelect={setPreview}
@@ -258,13 +258,13 @@ export const CourseUploadForm = ({ onSubmit, submitting = false, error = '' }) =
         />
       </div>
 
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-paper px-5 py-4 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-stone-200 bg-paper px-5 py-4 sm:flex-row sm:items-center">
         <label className="flex cursor-pointer items-center gap-3 text-sm font-medium text-ink">
           <input
             type="checkbox"
             checked={isPublished}
             onChange={(e) => setIsPublished(e.target.checked)}
-            className="h-4 w-4 rounded border-slate-300 text-ink focus:ring-ink"
+            className="h-4 w-4 rounded border-stone-300 text-cobalt focus:ring-cobalt"
           />
           Publish immediately to the public storefront
         </label>

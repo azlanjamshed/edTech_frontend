@@ -116,7 +116,7 @@ export const PaymentPage = () => {
           email: user?.email || '',
         },
         theme: {
-          color: '#0F172A',
+          color: '#2E1E99',
         },
         handler: async (response) => {
           setProcessing('VERIFYING');
@@ -163,9 +163,9 @@ export const PaymentPage = () => {
   if (error || !order) {
     return (
       <div className="mx-auto max-w-md px-4 py-20 text-center">
-        <XCircle className="mx-auto h-10 w-10 text-red-500" />
-        <h1 className="mt-3 font-serif text-2xl font-bold text-ink">Order Unavailable</h1>
-        <p className="mt-2 text-sm text-slate-600">{error || 'Order could not be found.'}</p>
+        <XCircle className="mx-auto h-10 w-10 text-rose-500" />
+        <h1 className="mt-3 font-display text-2xl font-bold text-ink">Order Unavailable</h1>
+        <p className="mt-2 text-sm text-ink/70">{error || 'Order could not be found.'}</p>
         <Link to="/" className="mt-6 inline-block">
           <Button variant="primary">Back to Catalog</Button>
         </Link>
@@ -185,27 +185,27 @@ export const PaymentPage = () => {
             <ShieldCheck className="h-3 w-3" />
             Razorpay Checkout
           </Badge>
-          <h1 className="mt-2 font-serif text-3xl font-bold text-ink">Complete Your Order</h1>
+          <h1 className="mt-2 font-display text-3xl font-bold text-ink">
+            Complete Your Order
+          </h1>
         </div>
-        <span className="hidden items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 sm:inline-flex">
-          <Lock className="h-3.5 w-3.5" />
+        <span className="hidden items-center gap-1.5 rounded-full border border-limeBorder/70 bg-limeSoft px-3 py-1 text-xs font-semibold text-ink sm:inline-flex">
+          <Lock className="h-3.5 w-3.5 text-mintDeep" />
           Encrypted Session
         </span>
       </div>
 
       {order.status === 'PAID' && (
-        <div className="mb-6 flex flex-col items-start justify-between gap-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 sm:flex-row sm:items-center">
+        <div className="mb-6 flex flex-col items-start justify-between gap-4 rounded-2xl border border-limeBorder/70 bg-limeSoft p-5 sm:flex-row sm:items-center">
           <div className="flex items-center gap-3">
-            <CheckCircle2 className="h-6 w-6 text-emerald-600" />
+            <CheckCircle2 className="h-6 w-6 text-mintDeep" />
             <div>
-              <p className="text-sm font-bold text-emerald-900">This order is already paid!</p>
-              <p className="text-xs text-emerald-700 font-mono">
-                Ref: {order.gateway_payment_id}
-              </p>
+              <p className="text-sm font-bold text-ink">This order is already paid!</p>
+              <p className="font-mono text-xs text-ink/70">Ref: {order.gateway_payment_id}</p>
             </div>
           </div>
           <Link to="/my-courses">
-            <Button variant="success" size="sm">
+            <Button variant="primary" size="sm">
               Go to My Courses
             </Button>
           </Link>
@@ -213,7 +213,7 @@ export const PaymentPage = () => {
       )}
 
       {failedMsg && (
-        <div className="mb-6 flex items-center gap-3 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm font-medium text-red-700">
+        <div className="mb-6 flex items-center gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-5 py-4 text-sm font-medium text-rose-700">
           <XCircle className="h-5 w-5 shrink-0" />
           {failedMsg}
         </div>
@@ -221,20 +221,24 @@ export const PaymentPage = () => {
 
       <div className="grid gap-6 md:grid-cols-12">
         {/* Order Summary */}
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-card md:col-span-5">
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Order Summary</p>
+        <div className="rounded-3xl border border-stone-300 bg-white p-6 shadow-card md:col-span-5">
+          <p className="text-xs font-bold uppercase tracking-wider text-ink/55">
+            Order Summary
+          </p>
           <img
             src={order.course_thumbnail}
             alt={order.course_title}
-            className="mt-4 aspect-[16/10] w-full rounded-xl border border-slate-100 object-cover"
+            className="mt-4 aspect-[16/10] w-full rounded-xl border border-stone-200 object-cover"
           />
-          <h2 className="mt-4 font-serif text-lg font-bold text-ink">{order.course_title}</h2>
-          <p className="mt-1 font-mono text-[11px] text-slate-400 break-all">
+          <h2 className="mt-4 font-display text-lg font-bold text-ink">
+            {order.course_title}
+          </h2>
+          <p className="mt-1 break-all font-mono text-[11px] text-stone-400">
             Order ID: {order.id}
           </p>
 
-          <div className="mt-5 space-y-2 border-t border-slate-100 pt-4 text-sm">
-            <div className="flex justify-between text-slate-600">
+          <div className="mt-5 space-y-2 border-t border-stone-200 pt-4 text-sm">
+            <div className="flex justify-between text-ink/70">
               <span>Status</span>
               <Badge
                 tone={
@@ -248,6 +252,26 @@ export const PaymentPage = () => {
                 {order.status}
               </Badge>
             </div>
+            {(Number(order.discount_paise || 0) > 0 || Number(order.credits_used_paise || 0) > 0) && (
+              <>
+                <div className="flex justify-between text-ink/65">
+                  <span>Original Price</span>
+                  <span>{formatINR(order.original_amount_paise)}</span>
+                </div>
+                {Number(order.discount_paise || 0) > 0 && (
+                  <div className="flex justify-between text-limeDark font-semibold">
+                    <span>Referral Discount</span>
+                    <span>-{formatINR(order.discount_paise)}</span>
+                  </div>
+                )}
+                {Number(order.credits_used_paise || 0) > 0 && (
+                  <div className="flex justify-between text-limeDark font-semibold">
+                    <span>Wallet Credits</span>
+                    <span>-{formatINR(order.credits_used_paise)}</span>
+                  </div>
+                )}
+              </>
+            )}
             <div className="flex justify-between pt-2 text-base font-extrabold text-ink">
               <span>Total Due</span>
               <span>{formatINR(order.amount_paise)}</span>
@@ -256,23 +280,23 @@ export const PaymentPage = () => {
         </div>
 
         {/* Razorpay Payment Panel */}
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-card md:col-span-7">
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+        <div className="rounded-3xl border border-stone-300 bg-white p-6 shadow-card md:col-span-7">
+          <p className="text-xs font-bold uppercase tracking-wider text-ink/55">
             Secure Razorpay Payment
           </p>
 
-          <div className="mt-4 space-y-3 rounded-2xl border border-slate-200 bg-paper p-5">
+          <div className="mt-4 space-y-3 rounded-2xl border border-stone-200 bg-paper p-5">
             <div className="flex items-center justify-between text-sm">
-              <span className="text-slate-600">Gateway</span>
+              <span className="text-ink/70">Gateway</span>
               <span className="font-bold text-ink">Razorpay</span>
             </div>
             <div className="flex items-center justify-between text-sm">
-              <span className="text-slate-600">Verification</span>
-              <span className="font-semibold text-emerald-700">HMAC-SHA256 Signed</span>
+              <span className="text-ink/70">Verification</span>
+              <span className="font-semibold text-limeDark">HMAC-SHA256 Signed</span>
             </div>
             <div className="flex items-center justify-between gap-3 text-sm">
-              <span className="text-slate-600">Gateway Order</span>
-              <span className="truncate font-mono text-xs text-slate-700">
+              <span className="text-ink/70">Gateway Order</span>
+              <span className="truncate font-mono text-xs text-ink">
                 {order.gateway_order_id}
               </span>
             </div>
@@ -305,7 +329,7 @@ export const PaymentPage = () => {
                 loading={processing === 'RAZORPAY' || processing === 'VERIFYING'}
                 onClick={handleRazorpayPay}
               >
-                <ShieldCheck className="h-5 w-5 text-emerald-400" />
+                <ShieldCheck className="h-5 w-5 text-ink" />
                 {processing === 'VERIFYING'
                   ? 'Verifying payment signature...'
                   : `Pay ${formatINR(order.amount_paise)} with Razorpay`}

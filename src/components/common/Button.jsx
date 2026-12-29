@@ -1,20 +1,24 @@
 import React from 'react';
 
 const VARIANTS = {
-  primary: 'bg-ink text-white hover:bg-slate-800 shadow-sm focus-visible:ring-slate-900',
+  primary:
+    'bg-limehl text-ink hover:bg-limeHover border border-limeBorder/80 font-semibold shadow-sm focus-visible:ring-limeBorder',
+  violet:
+    'bg-cobalt text-white hover:bg-cobaltDark shadow-sm focus-visible:ring-cobalt',
   secondary:
-    'bg-white text-ink border border-slate-300 hover:bg-slate-50 focus-visible:ring-slate-400',
-  amber:
-    'bg-amber-400 text-ink hover:bg-amber-300 font-semibold shadow-sm focus-visible:ring-amber-500',
-  danger: 'bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-500',
-  ghost: 'text-slate-700 hover:bg-slate-100 focus-visible:ring-slate-400',
-  success: 'bg-emerald-600 text-white hover:bg-emerald-700 focus-visible:ring-emerald-500',
+    'bg-white text-ink border border-stone-200 hover:border-stone-400 hover:bg-stone-50 shadow-sm focus-visible:ring-cobalt',
+  lime: 'bg-limehl text-ink hover:bg-limeHover border border-limeBorder/80 font-semibold shadow-sm focus-visible:ring-limeBorder',
+  amber: 'bg-amber-100 text-ink border border-amber-300 hover:bg-amber-200 font-semibold focus-visible:ring-amber-400',
+  danger: 'bg-rose-600 text-white hover:bg-rose-700 focus-visible:ring-rose-500',
+  ghost: 'text-ink/80 hover:bg-stone-100 hover:text-ink focus-visible:ring-stone-400',
+  success:
+    'bg-limehl text-ink hover:bg-limeHover border border-limeBorder/80 font-semibold shadow-sm focus-visible:ring-limeBorder',
 };
 
 const SIZES = {
   sm: 'px-3.5 py-2 text-xs',
-  md: 'px-4 py-2.5 text-sm',
-  lg: 'px-6 py-3.5 text-sm sm:text-base',
+  md: 'px-5 py-2.5 text-sm',
+  lg: 'px-6 py-3 text-sm sm:text-[15px]',
 };
 
 export const Button = ({
@@ -31,7 +35,7 @@ export const Button = ({
     <button
       type={type}
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed ${VARIANTS[variant] || VARIANTS.primary} ${SIZES[size] || SIZES.md} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-xl font-semibold tracking-tight transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-paper disabled:cursor-not-allowed disabled:opacity-60 ${VARIANTS[variant] || VARIANTS.primary} ${SIZES[size] || SIZES.md} ${className}`}
       {...props}
     >
       {loading && (
