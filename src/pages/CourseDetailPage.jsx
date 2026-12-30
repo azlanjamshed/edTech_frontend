@@ -441,7 +441,7 @@ export const CourseDetailPage = () => {
       {/* View-Only Sample Preview Modal */}
       {previewOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-3 backdrop-blur-sm sm:p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-1.5 backdrop-blur-sm sm:p-6"
           onClick={(e) => {
             if (e.target === e.currentTarget) setPreviewOpen(false);
           }}

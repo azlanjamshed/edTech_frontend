@@ -68,13 +68,20 @@
   animation: fade-in-scale 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Reader visual comfort filters */
+/* Reader visual comfort & text-clarity filters */
+.reader-canvas-crisp {
+  filter: contrast(1.05);
+  image-rendering: -webkit-optimize-contrast;
+}
+
 .reader-canvas-sepia {
-  filter: sepia(0.28) contrast(0.96) brightness(0.98);
+  filter: sepia(0.22) contrast(1.04) brightness(0.98);
+  image-rendering: -webkit-optimize-contrast;
 }
 
 .reader-canvas-night {
-  filter: invert(0.92) hue-rotate(180deg) contrast(0.94);
+  filter: invert(0.91) hue-rotate(180deg) contrast(1.06);
+  image-rendering: -webkit-optimize-contrast;
 }
 
 /* Block printing of view-only PDF pages */
