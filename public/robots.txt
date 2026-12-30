@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+Allow: /course/
+Allow: /privacy-policy
+Allow: /terms-and-conditions
+
+Disallow: /admin
+Disallow: /my-courses
+Disallow: /profile
+Disallow: /reader
+Disallow: /payment
+Disallow: /login
+Disallow: /register
+
+Sitemap: /sitemap.xml

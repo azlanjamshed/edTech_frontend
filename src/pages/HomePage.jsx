@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { BookOpen, CreditCard, Gift, Lock } from 'lucide-react';
 import apiClient from '../api/apiClient';
 import { ENDPOINTS } from '../api/endpoints';
 import HeroSection from '../components/HeroSection';
 import PdfListSection from '../components/PdfListSection';
 import InteractivePyqTeaser from '../components/InteractivePyqTeaser';
+import Seo from '../components/Seo';
 
 const HOW_STEPS = [
   {
@@ -78,8 +79,54 @@ export const HomePage = () => {
 
   const flagshipSlug = courses[0]?.slug || '';
 
+  const homeJsonLd = useMemo(() => {
+    const origin =
+      (import.meta.env.VITE_SITE_URL || '').replace(/\/$/, '') ||
+      (typeof window !== 'undefined' ? window.location.origin : 'https://notesforge.dev');
+
+    const schemas = [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Organization',
+        name: 'NotesForge',
+        url: origin,
+        logo: `${origin}/favicon.svg`,
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: 'NotesForge',
+        url: origin,
+        description:
+          'Curated engineering study notes, solved PYQ packs, and career roadmaps inside a focused online reading studio.',
+      },
+    ];
+
+    if (courses.length > 0) {
+      schemas.push({
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        name: 'NotesForge Study Resources',
+        itemListElement: courses.map((course, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          url: `${origin}/course/${course.slug}`,
+          name: course.title,
+        })),
+      });
+    }
+
+    return schemas;
+  }, [courses]);
+
   return (
     <div>
+      <Seo
+        title="NotesForge — Study Notes, Solved PYQs & Tech Career Roadmaps"
+        description="Master engineering exams, coding interviews, and CS core subjects with NotesForge. High-yield study notes, solved PYQ packs with step-by-step solutions, and structured career roadmaps."
+        path="/"
+        jsonLd={homeJsonLd}
+      />
       <HeroSection courseCount={totalCount || courses.length} totalBuyers={totalBuyers} />
 
       {/* Main Resources Catalog */}

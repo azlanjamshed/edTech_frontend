@@ -1,0 +1,17 @@
+{
+  "name": "NotesForge — Study Notes, PYQs & Career Roadmaps",
+  "short_name": "NotesForge",
+  "description": "Curated engineering study notes, solved PYQ packs, and structured tech career roadmaps inside a focused online study library.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF9F6",
+  "theme_color": "#2E1E99",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

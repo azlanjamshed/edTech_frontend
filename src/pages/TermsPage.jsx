@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import LegalLayout, { LegalSection } from '../components/LegalLayout';
+import Seo from '../components/Seo';
 import { LEGAL_INFO } from '../config/legal';
 
 const SECTIONS = [
@@ -18,7 +19,13 @@ export const TermsPage = () => {
   }, []);
 
   return (
-    <LegalLayout
+    <>
+      <Seo
+        title="Terms & Conditions"
+        description={`Review the ${LEGAL_INFO.brandName} Terms & Conditions, digital study pack licensing, and Razorpay checkout policies.`}
+        path="/terms-and-conditions"
+      />
+      <LegalLayout
       activeTab="terms"
       title="Terms & Conditions"
       subtitle={`Rules and licensing terms governing your use of ${LEGAL_INFO.brandName} and digital PDF purchases.`}
@@ -145,6 +152,7 @@ export const TermsPage = () => {
         </p>
       </LegalSection>
     </LegalLayout>
+    </>
   );
 };
 

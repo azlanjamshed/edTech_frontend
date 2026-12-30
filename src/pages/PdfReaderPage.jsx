@@ -5,6 +5,7 @@ import apiClient from '../api/apiClient';
 import { ENDPOINTS } from '../api/endpoints';
 import { useAuth } from '../context/AuthContext';
 import SecurePdfViewer from '../components/SecurePdfViewer';
+import Seo from '../components/Seo';
 
 export const PdfReaderPage = () => {
   const { pdfId } = useParams();
@@ -83,7 +84,12 @@ export const PdfReaderPage = () => {
   ) : null;
 
   return (
-    <SecurePdfViewer
+    <>
+      <Seo
+        title={activeDoc === 'solutions' ? `${baseTitle} — Solutions` : baseTitle}
+        noIndex
+      />
+      <SecurePdfViewer
       streamUrl={ENDPOINTS.STUDENT.STREAM(pdfId, activeDoc)}
       progressId={activeDoc === 'solutions' ? `${pdfId}_solutions` : pdfId}
       title={activeDoc === 'solutions' ? `${baseTitle} — Solutions` : baseTitle}
@@ -96,6 +102,7 @@ export const PdfReaderPage = () => {
       headerControls={docSwitcher}
       onBack={() => navigate('/my-courses')}
     />
+    </>
   );
 };
 

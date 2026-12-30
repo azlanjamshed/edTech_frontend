@@ -20,37 +20,11 @@ import {
 import apiClient from '../api/apiClient';
 import Loader from './common/Loader';
 import Button from './common/Button';
+import { readSavedProgress, saveProgress } from '../utils/readerProgress';
+
+export { readSavedProgress };
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorker;
-
-const progressKey = (id) => `notesforge_reader_progress_${id}`;
-
-export const readSavedProgress = (id) => {
-  if (!id) return null;
-  try {
-    const raw = localStorage.getItem(progressKey(id));
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (parsed && Number.isFinite(parsed.page) && Number.isFinite(parsed.numPages)) {
-      return parsed;
-    }
-    return null;
-  } catch {
-    return null;
-  }
-};
-
-const saveProgress = (id, page, numPages) => {
-  if (!id || !page || !numPages) return;
-  try {
-    localStorage.setItem(
-      progressKey(id),
-      JSON.stringify({ page, numPages, updatedAt: Date.now() })
-    );
-  } catch {
-    // Ignore storage errors
-  }
-};
 
 const THEMES = [
   { key: 'default', label: 'Paper', icon: Sun, canvasClass: 'reader-canvas-crisp' },

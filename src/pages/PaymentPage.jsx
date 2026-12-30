@@ -13,6 +13,7 @@ import { useAuth } from '../context/AuthContext';
 import Badge from '../components/common/Badge';
 import Button from '../components/common/Button';
 import Loader from '../components/common/Loader';
+import Seo from '../components/Seo';
 import { formatINR } from '../utils/format';
 
 const loadRazorpayScript = () =>
@@ -179,6 +180,7 @@ export const PaymentPage = () => {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+      <Seo title="Secure Checkout" noIndex />
       <div className="mb-6 flex items-center justify-between gap-4">
         <div>
           <Badge tone="blue">

@@ -14,6 +14,7 @@ import AdminSidebar from '../components/admin/AdminSidebar';
 import Badge from '../components/common/Badge';
 import Button from '../components/common/Button';
 import Loader from '../components/common/Loader';
+import Seo from '../components/Seo';
 import { formatDateTime, formatINR } from '../utils/format';
 
 export const AdminDashboardPage = () => {
@@ -74,6 +75,7 @@ export const AdminDashboardPage = () => {
 
   return (
     <div className="flex flex-col lg:flex-row">
+      <Seo title="Admin Dashboard" noIndex />
       <AdminSidebar />
 
       <main className="flex-1 p-5 sm:p-8">

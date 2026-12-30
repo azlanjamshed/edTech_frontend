@@ -12,7 +12,10 @@ export const Footer = () => (
         <span>NotesForge &bull; Focused Online Study Library</span>
       </div>
 
-      <div className="flex flex-wrap items-center gap-6 font-medium text-ink/80">
+      <nav
+        aria-label="Footer navigation"
+        className="flex flex-wrap items-center gap-5 font-medium text-ink/80"
+      >
         <a href="/#catalog" className="transition-colors hover:text-cobalt">
           Resources
         </a>
@@ -28,10 +31,7 @@ export const Footer = () => (
         <Link to="/terms-and-conditions" className="transition-colors hover:text-cobalt">
           Terms &amp; Conditions
         </Link>
-        <Link to="/login" className="transition-colors hover:text-cobalt">
-          Log in
-        </Link>
-      </div>
+      </nav>
 
       <div className="text-ink/55">&copy; {new Date().getFullYear()} NotesForge</div>
     </div>

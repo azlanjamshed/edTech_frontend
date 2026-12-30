@@ -8,7 +8,8 @@ import Badge from '../components/common/Badge';
 import Button from '../components/common/Button';
 import Loader from '../components/common/Loader';
 import ReferralDashboard from '../components/ReferralDashboard';
-import { readSavedProgress } from '../components/SecurePdfViewer';
+import Seo from '../components/Seo';
+import { readSavedProgress } from '../utils/readerProgress';
 import { categoryLabel, formatDate, formatINR } from '../utils/format';
 
 export const MyCoursesPage = () => {
@@ -53,6 +54,7 @@ export const MyCoursesPage = () => {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <Seo title="My Library" path="/my-courses" noIndex />
       {/* Student Profile Header */}
       <div className="flex flex-col justify-between gap-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-card sm:flex-row sm:items-center sm:p-7">
         <div className="flex items-center gap-4">

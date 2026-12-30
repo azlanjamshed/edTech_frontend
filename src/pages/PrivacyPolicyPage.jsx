@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import LegalLayout, { LegalSection } from '../components/LegalLayout';
+import Seo from '../components/Seo';
 import { LEGAL_INFO } from '../config/legal';
 
 const SECTIONS = [
@@ -18,7 +19,13 @@ export const PrivacyPolicyPage = () => {
   }, []);
 
   return (
-    <LegalLayout
+    <>
+      <Seo
+        title="Privacy Policy"
+        description={`Read the ${LEGAL_INFO.brandName} Privacy Policy covering student account security, Razorpay order records, and protected PDF access.`}
+        path="/privacy-policy"
+      />
+      <LegalLayout
       activeTab="privacy"
       title="Privacy Policy"
       subtitle={`How ${LEGAL_INFO.brandName} collects, uses, stores, and safeguards your personal information.`}
@@ -127,6 +134,7 @@ export const PrivacyPolicyPage = () => {
         </p>
       </LegalSection>
     </LegalLayout>
+    </>
   );
 };
 

@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { getStoredReferralCode } from '../utils/referral';
 import Button from '../components/common/Button';
 import GoogleSignInButton from '../components/GoogleSignInButton';
+import Seo from '../components/Seo';
 
 export const RegisterPage = () => {
   const { register } = useAuth();
@@ -59,6 +60,7 @@ export const RegisterPage = () => {
 
   return (
     <div className="mx-auto flex min-h-[78vh] max-w-md flex-col justify-center px-4 py-12">
+      <Seo title="Create Student Account" path="/register" noIndex />
       <div className="rounded-2xl border border-stone-200 bg-white p-7 shadow-soft sm:p-8">
         <div className="mb-6 flex flex-col items-center text-center">
           <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-limeBorder/70 bg-limehl text-cobalt">

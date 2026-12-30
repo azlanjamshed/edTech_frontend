@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   BookOpen,
   CheckCircle2,
+  ChevronDown,
   Eye,
   FileText,
   Gift,
@@ -20,8 +21,10 @@ import { clearStoredReferralCode, getStoredReferralCode } from '../utils/referra
 import Badge from '../components/common/Badge';
 import Button from '../components/common/Button';
 import Loader from '../components/common/Loader';
-import SecurePdfViewer from '../components/SecurePdfViewer';
+import Seo from '../components/Seo';
 import { categoryLabel, formatINR } from '../utils/format';
+
+const SecurePdfViewer = lazy(() => import('../components/SecurePdfViewer'));
 
 export const CourseDetailPage = () => {
   const { slug } = useParams();
@@ -38,6 +41,7 @@ export const CourseDetailPage = () => {
   const [buying, setBuying] = useState(false);
   const [buyError, setBuyError] = useState('');
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [openFaq, setOpenFaq] = useState(0);
 
   useEffect(() => {
     let ignore = false;
@@ -133,11 +137,106 @@ export const CourseDetailPage = () => {
     }
   };
 
+  const isRoadmap = course?.category === 'ROADMAP';
+  const buyerCount = Number(course?.buyer_count || 0);
+
+  const courseFaqs = useMemo(() => {
+    if (!course) return [];
+    return [
+      {
+        q: course.has_solutions
+          ? 'Are step-by-step solutions included with this pack?'
+          : 'What format is this study material delivered in?',
+        a: course.has_solutions
+          ? `Yes. One purchase unlocks BOTH the ${course.page_count || ''}-page Questions Workbook PDF and the ${course.solution_page_count || ''}-page Complete Solutions PDF inside your NotesForge library, with a 1-click switcher right inside the reader.`
+          : 'You get instant access to the full high-resolution PDF inside your personal NotesForge online reader immediately after checkout.',
+      },
+      {
+        q: 'Can I read this clearly on my mobile phone or tablet?',
+        a: 'Yes. The NotesForge reader automatically fits pages to your mobile or tablet screen with supersampled high-DPI clarity, double-tap zoom, Paper/Sepia/Night reading modes, and automatic page-progress saving.',
+      },
+      {
+        q: 'Can I preview sample pages before buying?',
+        a: 'Yes. Click "Preview Free Sample Pages" on this page to inspect watermarked sample pages right inside the browser before making a purchase.',
+      },
+      {
+        q: 'How soon do I get access after paying via Razorpay?',
+        a: 'Access is granted instantly upon Razorpay UPI, Card, or Netbanking confirmation. Open My Library anytime from your account to resume studying.',
+      },
+    ];
+  }, [course]);
+
+  const courseJsonLd = useMemo(() => {
+    if (!course) return null;
+    const origin =
+      (import.meta.env.VITE_SITE_URL || '').replace(/\/$/, '') ||
+      (typeof window !== 'undefined' ? window.location.origin : 'https://notesforge.dev');
+    const url = `${origin}/course/${course.slug}`;
+    const priceInr = (Number(course.price_paise || 0) / 100).toFixed(2);
+
+    return [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: course.title,
+        description: course.short_desc,
+        image: course.thumbnail_url,
+        url,
+        brand: {
+          '@type': 'Brand',
+          name: 'NotesForge',
+        },
+        offers: {
+          '@type': 'Offer',
+          url,
+          priceCurrency: 'INR',
+          price: priceInr,
+          availability: 'https://schema.org/InStock',
+          seller: {
+            '@type': 'Organization',
+            name: 'NotesForge',
+          },
+        },
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'Home',
+            item: `${origin}/`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: course.title,
+            item: url,
+          },
+        ],
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: courseFaqs.map((item) => ({
+          '@type': 'Question',
+          name: item.q,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: item.a,
+          },
+        })),
+      },
+    ];
+  }, [course, courseFaqs]);
+
   if (loading) return <Loader fullScreen label="Loading course details..." />;
 
   if (error || !course) {
     return (
       <div className="mx-auto max-w-xl px-4 py-20 text-center">
+        <Seo title="Course Not Found" noIndex />
         <h1 className="font-display text-2xl font-bold text-ink">Course not found</h1>
         <p className="mt-2 text-sm text-ink/70">{error || 'This PDF may have been archived.'}</p>
         <Link to="/" className="mt-6 inline-block">
@@ -147,11 +246,16 @@ export const CourseDetailPage = () => {
     );
   }
 
-  const isRoadmap = course.category === 'ROADMAP';
-  const buyerCount = Number(course.buyer_count || 0);
-
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <Seo
+        title={course.title}
+        description={course.short_desc}
+        path={`/course/${course.slug}`}
+        image={course.thumbnail_url}
+        type="product"
+        jsonLd={courseJsonLd}
+      />
       <Link
         to="/"
         className="mb-6 inline-flex items-center gap-1.5 text-sm font-semibold text-ink/75 transition-colors hover:text-cobalt"
@@ -167,6 +271,7 @@ export const CourseDetailPage = () => {
             <img
               src={course.thumbnail_url}
               alt={course.title}
+              fetchPriority="high"
               className="aspect-[16/10] w-full rounded-xl object-cover"
             />
           </div>
@@ -249,6 +354,40 @@ export const CourseDetailPage = () => {
               </h2>
               <div className="mt-4 whitespace-pre-line text-sm leading-7 text-ink/85">
                 {course.full_desc}
+              </div>
+            </div>
+
+            {/* Frequently Asked Questions (User clarity + Google FAQ Rich Results) */}
+            <div className="mt-8 rounded-2xl border border-stone-200 bg-white p-6 shadow-card">
+              <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-cobalt">
+                Frequently Asked Questions
+              </h2>
+              <div className="mt-4 divide-y divide-stone-200">
+                {courseFaqs.map((faq, idx) => {
+                  const isOpen = openFaq === idx;
+                  return (
+                    <div key={faq.q} className="py-3.5 first:pt-0 last:pb-0">
+                      <button
+                        type="button"
+                        onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                        aria-expanded={isOpen}
+                        className="flex w-full items-center justify-between gap-4 text-left text-sm font-semibold text-ink hover:text-cobalt"
+                      >
+                        <span>{faq.q}</span>
+                        <ChevronDown
+                          className={`h-4 w-4 shrink-0 text-ink/50 transition-transform ${
+                            isOpen ? 'rotate-180 text-cobalt' : ''
+                          }`}
+                        />
+                      </button>
+                      {isOpen && (
+                        <p className="mt-2 text-xs leading-relaxed text-ink/75 sm:text-sm">
+                          {faq.a}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -446,14 +585,16 @@ export const CourseDetailPage = () => {
             if (e.target === e.currentTarget) setPreviewOpen(false);
           }}
         >
-          <SecurePdfViewer
-            isModal
-            streamUrl={ENDPOINTS.PDFS.PREVIEW(course.slug)}
-            title={`${course.title} — Free Sample`}
-            watermarkText="FREE SAMPLE PREVIEW • NOTESFORGE"
-            badgeLabel="Free Watermarked Sample • View-Only"
-            onClose={() => setPreviewOpen(false)}
-          />
+          <Suspense fallback={<Loader label="Opening sample preview..." />}>
+            <SecurePdfViewer
+              isModal
+              streamUrl={ENDPOINTS.PDFS.PREVIEW(course.slug)}
+              title={`${course.title} — Free Sample`}
+              watermarkText="FREE SAMPLE PREVIEW • NOTESFORGE"
+              badgeLabel="Free Watermarked Sample • View-Only"
+              onClose={() => setPreviewOpen(false)}
+            />
+          </Suspense>
         </div>
       )}
     </div>

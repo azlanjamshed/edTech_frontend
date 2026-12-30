@@ -4,6 +4,7 @@ import apiClient from '../api/apiClient';
 import { ENDPOINTS } from '../api/endpoints';
 import AdminSidebar from '../components/admin/AdminSidebar';
 import CourseUploadForm from '../components/admin/CourseUploadForm';
+import Seo from '../components/Seo';
 
 export const AdminUploadCoursePage = () => {
   const navigate = useNavigate();
@@ -25,6 +26,7 @@ export const AdminUploadCoursePage = () => {
 
   return (
     <div className="flex flex-col lg:flex-row">
+      <Seo title="Admin — Upload Course" noIndex />
       <AdminSidebar />
 
       <main className="flex-1 p-5 sm:p-8">
