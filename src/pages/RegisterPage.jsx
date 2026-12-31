@@ -21,24 +21,48 @@ export const RegisterPage = () => {
   const [password, setPassword] = useState('');
   const [referralCode, setReferralCode] = useState(() => getStoredReferralCode());
   const [referralInfo, setReferralInfo] = useState(null);
+  const [referralChecking, setReferralChecking] = useState(false);
+  const [referralError, setReferralError] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const clean = referralCode.trim().toUpperCase();
-    if (clean.length < 3) {
+    if (!clean) {
       setReferralInfo(null);
+      setReferralChecking(false);
+      setReferralError('');
       return undefined;
     }
+    if (clean.length < 3 || !/^[A-Z0-9]{3,24}$/.test(clean)) {
+      setReferralInfo(null);
+      setReferralChecking(false);
+      setReferralError('Enter a valid registered referral code or leave blank.');
+      return undefined;
+    }
+
     let ignore = false;
+    setReferralChecking(true);
+    setReferralError('');
+    setReferralInfo(null);
+
     const timer = setTimeout(() => {
       apiClient
         .get(ENDPOINTS.REFERRALS.VALIDATE(clean))
         .then((res) => {
-          if (!ignore) setReferralInfo(res.data.data);
+          if (!ignore) {
+            setReferralInfo(res.data.data);
+            setReferralError('');
+          }
         })
-        .catch(() => {
-          if (!ignore) setReferralInfo(null);
+        .catch((err) => {
+          if (!ignore) {
+            setReferralInfo(null);
+            setReferralError(err.message || 'Referral code not found.');
+          }
+        })
+        .finally(() => {
+          if (!ignore) setReferralChecking(false);
         });
     }, 300);
     return () => {
@@ -50,9 +74,19 @@ export const RegisterPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+
+    const cleanRef = referralCode.trim().toUpperCase();
+    if (cleanRef && !referralInfo?.valid) {
+      setError(
+        referralError ||
+          'Invalid referral code. Enter a registered user code or leave the field blank.'
+      );
+      return;
+    }
+
     setLoading(true);
     try {
-      await register(name.trim(), email.trim(), password, referralCode.trim());
+      await register(name.trim(), email.trim(), password, cleanRef);
       navigate('/my-courses', { replace: true });
     } catch (err) {
       setError(err.message);
@@ -95,7 +129,7 @@ export const RegisterPage = () => {
 
         <GoogleSignInButton
           mode="signup"
-          referralCode={referralCode.trim()}
+          referralCode={referralInfo?.referralCode || ''}
           onSuccess={(user) => {
             setError('');
             navigate(user.role === 'ADMIN' ? '/admin' : '/my-courses', { replace: true });
@@ -205,24 +239,48 @@ export const RegisterPage = () => {
   const [password, setPassword] = useState('');
   const [referralCode, setReferralCode] = useState(() => getStoredReferralCode());
   const [referralInfo, setReferralInfo] = useState(null);
+  const [referralChecking, setReferralChecking] = useState(false);
+  const [referralError, setReferralError] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const clean = referralCode.trim().toUpperCase();
-    if (clean.length < 3) {
+    if (!clean) {
       setReferralInfo(null);
+      setReferralChecking(false);
+      setReferralError('');
       return undefined;
     }
+    if (clean.length < 3 || !/^[A-Z0-9]{3,24}$/.test(clean)) {
+      setReferralInfo(null);
+      setReferralChecking(false);
+      setReferralError('Enter a valid registered referral code or leave blank.');
+      return undefined;
+    }
+
     let ignore = false;
+    setReferralChecking(true);
+    setReferralError('');
+    setReferralInfo(null);
+
     const timer = setTimeout(() => {
       apiClient
         .get(ENDPOINTS.REFERRALS.VALIDATE(clean))
         .then((res) => {
-          if (!ignore) setReferralInfo(res.data.data);
+          if (!ignore) {
+            setReferralInfo(res.data.data);
+            setReferralError('');
+          }
         })
-        .catch(() => {
-          if (!ignore) setReferralInfo(null);
+        .catch((err) => {
+          if (!ignore) {
+            setReferralInfo(null);
+            setReferralError(err.message || 'Referral code not found.');
+          }
+        })
+        .finally(() => {
+          if (!ignore) setReferralChecking(false);
         });
     }, 300);
     return () => {
@@ -234,9 +292,19 @@ export const RegisterPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+
+    const cleanRef = referralCode.trim().toUpperCase();
+    if (cleanRef && !referralInfo?.valid) {
+      setError(
+        referralError ||
+          'Invalid referral code. Enter a registered user code or leave the field blank.'
+      );
+      return;
+    }
+
     setLoading(true);
     try {
-      await register(name.trim(), email.trim(), password, referralCode.trim());
+      await register(name.trim(), email.trim(), password, cleanRef);
       navigate('/my-courses', { replace: true });
     } catch (err) {
       setError(err.message);
@@ -283,7 +351,7 @@ export const RegisterPage = () => {
 
         <GoogleSignInButton
           mode="signup"
-          referralCode={referralCode.trim()}
+          referralCode={referralInfo?.referralCode || ''}
           onSuccess={(user) => {
             setError('');
             navigate(user.role === 'ADMIN' ? '/admin' : '/my-courses', { replace: true });
@@ -355,8 +423,22 @@ export const RegisterPage = () => {
               onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
               placeholder="e.g., AARAV4K9"
               maxLength={24}
-              className="w-full rounded-full border border-slate-200 bg-[#F8FAFD] px-5 py-2.5 font-mono text-sm uppercase text-[#050C6C] placeholder:text-slate-400 focus:border-[#0099FF] focus:bg-white focus:outline-none"
+              className={`w-full rounded-full border bg-[#F8FAFD] px-5 py-2.5 font-mono text-sm uppercase text-[#050C6C] placeholder:text-slate-400 focus:bg-white focus:outline-none ${
+                referralError
+                  ? 'border-rose-300 focus:border-rose-500'
+                  : referralInfo?.valid
+                  ? 'border-emerald-300 focus:border-emerald-500'
+                  : 'border-slate-200 focus:border-[#0099FF]'
+              }`}
             />
+            {referralChecking && (
+              <p className="mt-1.5 px-2 text-[11px] font-medium text-slate-500">
+                Checking referral code...
+              </p>
+            )}
+            {!referralChecking && referralError && (
+              <p className="mt-1.5 px-2 text-[11px] font-bold text-rose-600">{referralError}</p>
+            )}
           </div>
 
           <Button type="submit" variant="primary" size="lg" loading={loading} className="w-full">

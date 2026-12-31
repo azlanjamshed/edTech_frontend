@@ -32,13 +32,16 @@ const SecurePdfViewer = lazy(() => import('../components/SecurePdfViewer'));
 export const CourseDetailPage = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
-  const { isAuthenticated, refreshUser } = useAuth();
+  const { user, isAuthenticated, refreshUser } = useAuth();
 
   const [course, setCourse] = useState(null);
   const [isEnrolled, setIsEnrolled] = useState(false);
   const [referralCheckout, setReferralCheckout] = useState(null);
   const [useCredits, setUseCredits] = useState(true);
   const [referralInput, setReferralInput] = useState(() => getStoredReferralCode());
+  const [validatedReferral, setValidatedReferral] = useState(null);
+  const [referralValidating, setReferralValidating] = useState(false);
+  const [referralError, setReferralError] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [buying, setBuying] = useState(false);
@@ -70,12 +73,80 @@ export const CourseDetailPage = () => {
     };
   }, [slug, isAuthenticated]);
 
+  // Strictly validate typed referral code against registered users in DB before applying any discount
+  useEffect(() => {
+    if (!isAuthenticated || isEnrolled || !referralCheckout?.canEnterReferralCode) {
+      setValidatedReferral(null);
+      setReferralValidating(false);
+      setReferralError('');
+      return undefined;
+    }
+
+    const clean = referralInput.trim().toUpperCase();
+    if (!clean) {
+      setValidatedReferral(null);
+      setReferralValidating(false);
+      setReferralError('');
+      return undefined;
+    }
+
+    if (clean.length < 3 || !/^[A-Z0-9]{3,24}$/.test(clean)) {
+      setValidatedReferral(null);
+      setReferralValidating(false);
+      setReferralError('Enter a valid registered referral code (letters and numbers only).');
+      return undefined;
+    }
+
+    if (user?.referral_code && clean === user.referral_code.toUpperCase()) {
+      setValidatedReferral(null);
+      setReferralValidating(false);
+      setReferralError('You cannot use your own referral code.');
+      return undefined;
+    }
+
+    let ignore = false;
+    setReferralValidating(true);
+    setReferralError('');
+    setValidatedReferral(null);
+
+    const timer = setTimeout(() => {
+      apiClient
+        .get(ENDPOINTS.REFERRALS.VALIDATE(clean))
+        .then((res) => {
+          if (!ignore) {
+            setValidatedReferral(res.data.data);
+            setReferralError('');
+          }
+        })
+        .catch((err) => {
+          if (!ignore) {
+            setValidatedReferral(null);
+            setReferralError(err.message || 'Referral code not found.');
+          }
+        })
+        .finally(() => {
+          if (!ignore) setReferralValidating(false);
+        });
+    }, 300);
+
+    return () => {
+      ignore = true;
+      clearTimeout(timer);
+    };
+  }, [
+    referralInput,
+    isAuthenticated,
+    isEnrolled,
+    referralCheckout?.canEnterReferralCode,
+    user?.referral_code,
+  ]);
+
   const originalPaise = Number(course?.price_paise || 0);
   const walletPaise = Number(referralCheckout?.walletBalancePaise || 0);
   const hasDiscount =
     Boolean(
       referralCheckout?.firstPurchaseDiscountEligible ||
-        (referralCheckout?.canEnterReferralCode && referralInput.trim().length >= 3)
+        (referralCheckout?.canEnterReferralCode && Boolean(validatedReferral?.valid))
     ) &&
     Number(referralCheckout?.discountPercent || 0) > 0 &&
     originalPaise > 100;
@@ -109,12 +180,29 @@ export const CourseDetailPage = () => {
     setBuying(true);
     setBuyError('');
     try {
+      const trimmedRef = referralInput.trim().toUpperCase();
+      if (referralCheckout?.canEnterReferralCode && trimmedRef) {
+        if (referralValidating) {
+          setBuyError('Please wait while we verify your referral code.');
+          setBuying(false);
+          return;
+        }
+        if (!validatedReferral?.valid) {
+          setBuyError(
+            referralError ||
+              'Invalid referral code. Enter a registered user code or clear the field to continue.'
+          );
+          setBuying(false);
+          return;
+        }
+      }
+
       const payload = {
         pdfId: course.id,
         useCredits: Boolean(useCredits && walletPaise > 0),
       };
-      if (referralCheckout?.canEnterReferralCode && referralInput.trim()) {
-        payload.referralCode = referralInput.trim();
+      if (referralCheckout?.canEnterReferralCode && validatedReferral?.referralCode) {
+        payload.referralCode = validatedReferral.referralCode;
       }
 
       const res = await apiClient.post(ENDPOINTS.ORDERS.CREATE, payload);
@@ -394,13 +482,16 @@ const SecurePdfViewer = lazy(() => import('../components/SecurePdfViewer'));
 export const CourseDetailPage = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
-  const { isAuthenticated, refreshUser } = useAuth();
+  const { user, isAuthenticated, refreshUser } = useAuth();
 
   const [course, setCourse] = useState(null);
   const [isEnrolled, setIsEnrolled] = useState(false);
   const [referralCheckout, setReferralCheckout] = useState(null);
   const [useCredits, setUseCredits] = useState(true);
   const [referralInput, setReferralInput] = useState(() => getStoredReferralCode());
+  const [validatedReferral, setValidatedReferral] = useState(null);
+  const [referralValidating, setReferralValidating] = useState(false);
+  const [referralError, setReferralError] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [buying, setBuying] = useState(false);
@@ -432,12 +523,80 @@ export const CourseDetailPage = () => {
     };
   }, [slug, isAuthenticated]);
 
+  // Strictly validate typed referral code against registered users in DB before applying any discount
+  useEffect(() => {
+    if (!isAuthenticated || isEnrolled || !referralCheckout?.canEnterReferralCode) {
+      setValidatedReferral(null);
+      setReferralValidating(false);
+      setReferralError('');
+      return undefined;
+    }
+
+    const clean = referralInput.trim().toUpperCase();
+    if (!clean) {
+      setValidatedReferral(null);
+      setReferralValidating(false);
+      setReferralError('');
+      return undefined;
+    }
+
+    if (clean.length < 3 || !/^[A-Z0-9]{3,24}$/.test(clean)) {
+      setValidatedReferral(null);
+      setReferralValidating(false);
+      setReferralError('Enter a valid registered referral code (letters and numbers only).');
+      return undefined;
+    }
+
+    if (user?.referral_code && clean === user.referral_code.toUpperCase()) {
+      setValidatedReferral(null);
+      setReferralValidating(false);
+      setReferralError('You cannot use your own referral code.');
+      return undefined;
+    }
+
+    let ignore = false;
+    setReferralValidating(true);
+    setReferralError('');
+    setValidatedReferral(null);
+
+    const timer = setTimeout(() => {
+      apiClient
+        .get(ENDPOINTS.REFERRALS.VALIDATE(clean))
+        .then((res) => {
+          if (!ignore) {
+            setValidatedReferral(res.data.data);
+            setReferralError('');
+          }
+        })
+        .catch((err) => {
+          if (!ignore) {
+            setValidatedReferral(null);
+            setReferralError(err.message || 'Referral code not found.');
+          }
+        })
+        .finally(() => {
+          if (!ignore) setReferralValidating(false);
+        });
+    }, 300);
+
+    return () => {
+      ignore = true;
+      clearTimeout(timer);
+    };
+  }, [
+    referralInput,
+    isAuthenticated,
+    isEnrolled,
+    referralCheckout?.canEnterReferralCode,
+    user?.referral_code,
+  ]);
+
   const originalPaise = Number(course?.price_paise || 0);
   const walletPaise = Number(referralCheckout?.walletBalancePaise || 0);
   const hasDiscount =
     Boolean(
       referralCheckout?.firstPurchaseDiscountEligible ||
-        (referralCheckout?.canEnterReferralCode && referralInput.trim().length >= 3)
+        (referralCheckout?.canEnterReferralCode && Boolean(validatedReferral?.valid))
     ) &&
     Number(referralCheckout?.discountPercent || 0) > 0 &&
     originalPaise > 100;
@@ -471,12 +630,29 @@ export const CourseDetailPage = () => {
     setBuying(true);
     setBuyError('');
     try {
+      const trimmedRef = referralInput.trim().toUpperCase();
+      if (referralCheckout?.canEnterReferralCode && trimmedRef) {
+        if (referralValidating) {
+          setBuyError('Please wait while we verify your referral code.');
+          setBuying(false);
+          return;
+        }
+        if (!validatedReferral?.valid) {
+          setBuyError(
+            referralError ||
+              'Invalid referral code. Enter a registered user code or clear the field to continue.'
+          );
+          setBuying(false);
+          return;
+        }
+      }
+
       const payload = {
         pdfId: course.id,
         useCredits: Boolean(useCredits && walletPaise > 0),
       };
-      if (referralCheckout?.canEnterReferralCode && referralInput.trim()) {
-        payload.referralCode = referralInput.trim();
+      if (referralCheckout?.canEnterReferralCode && validatedReferral?.referralCode) {
+        payload.referralCode = validatedReferral.referralCode;
       }
 
       const res = await apiClient.post(ENDPOINTS.ORDERS.CREATE, payload);
@@ -789,15 +965,18 @@ export const CourseDetailPage = () => {
 
             {isAuthenticated && !isEnrolled && referralCheckout && (
               <div className="mt-4 space-y-2.5">
-                {referralCheckout.firstPurchaseDiscountEligible && discountPaise > 0 && (
-                  <div className="flex items-center justify-between rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-800">
-                    <span className="flex items-center gap-1.5">
-                      <Gift className="h-3.5 w-3.5" />
-                      Referral discount ({referralCheckout.discountPercent}% off)
-                    </span>
-                    <strong>-{formatINR(discountPaise)}</strong>
-                  </div>
-                )}
+                {(referralCheckout.firstPurchaseDiscountEligible || validatedReferral?.valid) &&
+                  discountPaise > 0 && (
+                    <div className="flex items-center justify-between rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-800">
+                      <span className="flex items-center gap-1.5">
+                        <Gift className="h-3.5 w-3.5" />
+                        {validatedReferral?.referrerName
+                          ? `Referral from ${validatedReferral.referrerName} (${referralCheckout.discountPercent}% off)`
+                          : `Referral discount (${referralCheckout.discountPercent}% off)`}
+                      </span>
+                      <strong>-{formatINR(discountPaise)}</strong>
+                    </div>
+                  )}
 
                 {referralCheckout.canEnterReferralCode && (
                   <div className="rounded-2xl border border-slate-200/80 bg-[#F8FAFD] p-3.5">
@@ -807,11 +986,36 @@ export const CourseDetailPage = () => {
                     <input
                       type="text"
                       value={referralInput}
-                      onChange={(e) => setReferralInput(e.target.value.toUpperCase())}
+                      onChange={(e) => {
+                        setBuyError('');
+                        setReferralInput(e.target.value.toUpperCase());
+                      }}
                       placeholder="ENTER CODE"
                       maxLength={24}
-                      className="w-full rounded-full border border-slate-200 bg-white px-4 py-2 font-mono text-xs uppercase text-[#050C6C] placeholder:text-slate-400 focus:border-[#0099FF] focus:outline-none"
+                      className={`w-full rounded-full border bg-white px-4 py-2 font-mono text-xs uppercase text-[#050C6C] placeholder:text-slate-400 focus:outline-none ${
+                        referralError
+                          ? 'border-rose-300 focus:border-rose-500'
+                          : validatedReferral?.valid
+                          ? 'border-emerald-300 focus:border-emerald-500'
+                          : 'border-slate-200 focus:border-[#0099FF]'
+                      }`}
                     />
+                    {referralValidating && (
+                      <p className="mt-1.5 text-[11px] font-medium text-slate-500">
+                        Checking referral code...
+                      </p>
+                    )}
+                    {!referralValidating && validatedReferral?.valid && (
+                      <p className="mt-1.5 text-[11px] font-bold text-emerald-700">
+                        Verified code from {validatedReferral.referrerName} &mdash;{' '}
+                        {validatedReferral.discountPercent}% off applied!
+                      </p>
+                    )}
+                    {!referralValidating && referralError && (
+                      <p className="mt-1.5 text-[11px] font-bold text-rose-600">
+                        {referralError}
+                      </p>
+                    )}
                   </div>
                 )}
 
