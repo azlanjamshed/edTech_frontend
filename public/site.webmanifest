@@ -4,8 +4,8 @@
   "description": "Curated engineering study notes, solved PYQ packs, and structured tech career roadmaps inside a focused online study library.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FAF9F6",
-  "theme_color": "#2E1E99",
+  "background_color": "#F8FAFD",
+  "theme_color": "#050C6C",
   "icons": [
     {
       "src": "/favicon.svg",

@@ -99,3 +99,50 @@
     text-align: center;
   }
 }
+
+/* Orbital hero redesign accents */
+.orbital-hero-canvas {
+  background-color: #f8fafd;
+  background-image:
+    radial-gradient(ellipse 60% 48% at 50% 46%, #ffffff 0%, transparent 72%),
+    radial-gradient(ellipse 36% 32% at 14% 20%, rgba(129, 140, 248, 0.08) 0%, transparent 65%),
+    radial-gradient(ellipse 36% 32% at 86% 24%, rgba(14, 165, 233, 0.08) 0%, transparent 65%);
+}
+
+@keyframes float-gentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes petal-sway {
+  0%, 100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+}
+
+.animate-float-gentle {
+  animation: float-gentle 5.5s ease-in-out infinite;
+}
+
+.animate-float-gentle-delayed {
+  animation: float-gentle 6.5s ease-in-out 1.2s infinite;
+}
+
+.animate-petal-sway {
+  animation: petal-sway 7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-gentle,
+  .animate-float-gentle-delayed,
+  .animate-petal-sway {
+    animation: none;
+  }
+}

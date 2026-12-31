@@ -1,42 +1,48 @@
-import React, { Suspense, lazy, useEffect } from 'react';
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext';
-import { captureReferralFromSearch } from './utils/referral';
-import Navbar from './components/Navbar';
-import Footer from './components/Footer';
-import ProtectedRoute from './components/ProtectedRoute';
-import AdminRoute from './components/AdminRoute';
-import Loader from './components/common/Loader';
+import React, { Suspense, lazy, useEffect } from "react";
+import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
+import { AuthProvider } from "./context/AuthContext";
+import { captureReferralFromSearch } from "./utils/referral";
+import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
+import ProtectedRoute from "./components/ProtectedRoute";
+import AdminRoute from "./components/AdminRoute";
+import Loader from "./components/common/Loader";
 
 // Eagerly keep homepage crisp; lazily code-split secondary & heavy PDF/admin routes
-import HomePage from './pages/HomePage';
+import HomePage from "./pages/HomePage";
+import ScrollToTop from "./components/ScrollToTop";
 
-const CourseDetailPage = lazy(() => import('./pages/CourseDetailPage'));
-const PaymentPage = lazy(() => import('./pages/PaymentPage'));
-const LoginPage = lazy(() => import('./pages/LoginPage'));
-const RegisterPage = lazy(() => import('./pages/RegisterPage'));
-const MyCoursesPage = lazy(() => import('./pages/MyCoursesPage'));
-const PdfReaderPage = lazy(() => import('./pages/PdfReaderPage'));
-const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'));
-const AdminManageCoursesPage = lazy(() => import('./pages/AdminManageCoursesPage'));
-const AdminUploadCoursePage = lazy(() => import('./pages/AdminUploadCoursePage'));
-const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicyPage'));
-const TermsPage = lazy(() => import('./pages/TermsPage'));
-const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
+const CourseDetailPage = lazy(() => import("./pages/CourseDetailPage"));
+const PaymentPage = lazy(() => import("./pages/PaymentPage"));
+const LoginPage = lazy(() => import("./pages/LoginPage"));
+const RegisterPage = lazy(() => import("./pages/RegisterPage"));
+const MyCoursesPage = lazy(() => import("./pages/MyCoursesPage"));
+const PdfReaderPage = lazy(() => import("./pages/PdfReaderPage"));
+const AdminDashboardPage = lazy(() => import("./pages/AdminDashboardPage"));
+const AdminManageCoursesPage = lazy(
+  () => import("./pages/AdminManageCoursesPage"),
+);
+const AdminUploadCoursePage = lazy(
+  () => import("./pages/AdminUploadCoursePage"),
+);
+const PrivacyPolicyPage = lazy(() => import("./pages/PrivacyPolicyPage"));
+const TermsPage = lazy(() => import("./pages/TermsPage"));
+const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 
 const AppShell = () => {
   const location = useLocation();
-  const isReaderRoute = location.pathname.startsWith('/reader/');
+  const isReaderRoute = location.pathname.startsWith("/reader/");
 
   useEffect(() => {
     captureReferralFromSearch(location.search);
   }, [location.search]);
 
   return (
-    <div className="flex min-h-screen flex-col bg-paper text-ink">
+    <div className="flex min-h-screen flex-col bg-[#F8FAFD] text-[#050C6C]">
       {!isReaderRoute && <Navbar />}
       <main className="flex-1">
         <Suspense fallback={<Loader fullScreen label="Loading page..." />}>
+          <ScrollToTop />
           <Routes>
             {/* Public Storefront */}
             <Route path="/" element={<HomePage />} />

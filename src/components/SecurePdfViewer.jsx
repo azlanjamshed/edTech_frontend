@@ -6,6 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Coffee,
+  Loader2,
   Lock,
   Maximize2,
   Minimize2,
@@ -18,7 +19,6 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import apiClient from '../api/apiClient';
-import Loader from './common/Loader';
 import Button from './common/Button';
 import { readSavedProgress, saveProgress } from '../utils/readerProgress';
 
@@ -27,9 +27,36 @@ export { readSavedProgress };
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorker;
 
 const THEMES = [
-  { key: 'default', label: 'Paper', icon: Sun, canvasClass: 'reader-canvas-crisp' },
-  { key: 'sepia', label: 'Sepia', icon: Coffee, canvasClass: 'reader-canvas-sepia' },
-  { key: 'night', label: 'Night', icon: Moon, canvasClass: 'reader-canvas-night' },
+  {
+    key: 'default',
+    label: 'Paper',
+    icon: Sun,
+    canvasClass: 'reader-canvas-crisp',
+    stageBg: 'bg-[#EEF3F9]',
+    pageBorder: 'border-slate-200/90 shadow-[0_10px_32px_-12px_rgba(5,12,108,0.16)]',
+    pageCaption: 'text-slate-500',
+    noticePill: 'border-slate-300/70 bg-white/85 text-slate-600 shadow-sm',
+  },
+  {
+    key: 'sepia',
+    label: 'Sepia',
+    icon: Coffee,
+    canvasClass: 'reader-canvas-sepia',
+    stageBg: 'bg-[#EAE0CE]',
+    pageBorder: 'border-[#D7C7AB] shadow-[0_10px_28px_-12px_rgba(68,51,22,0.22)]',
+    pageCaption: 'text-[#6E5C42]',
+    noticePill: 'border-[#D7C7AB] bg-[#F6EFE2]/90 text-[#5C4B33]',
+  },
+  {
+    key: 'night',
+    label: 'Night',
+    icon: Moon,
+    canvasClass: 'reader-canvas-night',
+    stageBg: 'bg-[#09112A]',
+    pageBorder: 'border-white/10 shadow-[0_12px_36px_-10px_rgba(0,0,0,0.55)]',
+    pageCaption: 'text-slate-400',
+    noticePill: 'border-white/10 bg-white/5 text-slate-300',
+  },
 ];
 
 // Max backing-store pixel budget (~10MP) keeps mobile Safari/Chrome rock-solid while ultra-sharp
@@ -37,11 +64,12 @@ const MAX_CANVAS_PIXELS = 10_000_000;
 
 const PdfPageCanvas = ({
   pdfDoc,
+  scrollRootRef,
   pageNumber,
   scale,
   basePageSize,
   watermarkText,
-  canvasFilterClass,
+  activeTheme,
   onVisible,
   onDoubleTap,
 }) => {
@@ -49,6 +77,7 @@ const PdfPageCanvas = ({
   const canvasRef = useRef(null);
   const renderTaskRef = useRef(null);
   const lastTapRef = useRef(0);
+  const touchStartPosRef = useRef(null);
   const [shouldRender, setShouldRender] = useState(pageNumber <= 3);
   const [rendered, setRendered] = useState(false);
 
@@ -57,25 +86,28 @@ const PdfPageCanvas = ({
 
   useEffect(() => {
     const el = wrapperRef.current;
+    const root = scrollRootRef?.current || null;
     if (!el) return undefined;
 
+    // Pre-render nearby pages before they enter the viewport
     const loadObserver = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) {
           setShouldRender(true);
         }
       },
-      { rootMargin: '900px 0px' }
+      { root, rootMargin: '900px 0px' }
     );
     loadObserver.observe(el);
 
+    // Center-band observer works accurately even when a single page is taller than the screen
     const activeObserver = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) {
           onVisible?.(pageNumber);
         }
       },
-      { threshold: 0.35 }
+      { root, rootMargin: '-42% 0px -50% 0px', threshold: 0 }
     );
     activeObserver.observe(el);
 
@@ -83,7 +115,7 @@ const PdfPageCanvas = ({
       loadObserver.disconnect();
       activeObserver.disconnect();
     };
-  }, [pageNumber, onVisible]);
+  }, [pageNumber, onVisible, scrollRootRef]);
 
   useEffect(() => {
     if (!shouldRender || !pdfDoc || !canvasRef.current) return undefined;
@@ -166,7 +198,21 @@ const PdfPageCanvas = ({
     };
   }, [pdfDoc, pageNumber, scale, shouldRender]);
 
-  const handleTouchEnd = () => {
+  // Ignore touch drag gestures so normal scrolling never triggers accidental zoom
+  const handleTouchStart = (e) => {
+    const t = e.touches?.[0];
+    if (t) touchStartPosRef.current = { x: t.clientX, y: t.clientY };
+  };
+
+  const handleTouchEnd = (e) => {
+    const t = e.changedTouches?.[0];
+    const start = touchStartPosRef.current;
+    touchStartPosRef.current = null;
+    if (t && start) {
+      const dist = Math.hypot(t.clientX - start.x, t.clientY - start.y);
+      if (dist > 10) return;
+    }
+
     const now = Date.now();
     if (now - lastTapRef.current < 280) {
       onDoubleTap?.();
@@ -182,11 +228,12 @@ const PdfPageCanvas = ({
       id={`secure-pdf-page-${pageNumber}`}
       onContextMenu={(e) => e.preventDefault()}
       onDoubleClick={onDoubleTap}
+      onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
       className="relative mx-auto flex flex-col items-center select-none"
     >
       <div
-        className="relative overflow-hidden rounded-lg border border-white/10 bg-white shadow-xl sm:rounded-2xl sm:shadow-2xl"
+        className={`relative overflow-hidden rounded-xl border bg-white transition-shadow duration-200 sm:rounded-2xl ${activeTheme.pageBorder}`}
         style={{
           minWidth: `${estimatedWidth}px`,
           minHeight: rendered ? undefined : `${estimatedHeight}px`,
@@ -196,18 +243,19 @@ const PdfPageCanvas = ({
           ref={canvasRef}
           draggable={false}
           onContextMenu={(e) => e.preventDefault()}
-          className={`pointer-events-none block transition-[filter] duration-200 ${canvasFilterClass} ${
+          className={`pointer-events-none block transition-[filter] duration-200 ${activeTheme.canvasClass} ${
             rendered ? 'opacity-100' : 'opacity-0'
           }`}
         />
 
         {!rendered && (
-          <div className="absolute inset-0 flex items-center justify-center bg-stone-100 text-xs font-medium text-stone-400">
-            Rendering page {pageNumber}...
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-slate-50 text-xs font-semibold text-slate-400">
+            <Loader2 className="h-5 w-5 animate-spin text-[#0B66D1]" />
+            <span>Rendering page {pageNumber}...</span>
           </div>
         )}
 
-        {/* Subtle anti-copy overlay (gentle opacity so fine math text stays ultra-legible) */}
+        {/* Subtle anti-copy watermark overlay */}
         <div
           onContextMenu={(e) => e.preventDefault()}
           className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden select-none"
@@ -220,7 +268,7 @@ const PdfPageCanvas = ({
         </div>
       </div>
 
-      <span className="mt-1.5 font-mono text-[11px] font-medium text-stone-400">
+      <span className={`mt-2 font-mono text-[11px] font-semibold ${activeTheme.pageCaption}`}>
         Page {pageNumber}
       </span>
     </div>
@@ -261,7 +309,7 @@ export const SecurePdfViewer = ({
 
   const activeTheme = THEMES.find((t) => t.key === theme) || THEMES[0];
 
-  // Track exact available viewport width for automatic responsive fit-to-width on resize / orientation change
+  // Track exact available viewport width for automatic responsive fit-to-width
   useEffect(() => {
     const el = scrollAreaRef.current;
     if (!el) return undefined;
@@ -282,7 +330,6 @@ export const SecurePdfViewer = ({
     return () => window.removeEventListener('resize', updateWidth);
   }, []);
 
-  // Ideal base scale that fills mobile screens edge-to-edge and caps desktop comfortably at 860px
   const fitWidthScale = useMemo(() => {
     const isSmallScreen = containerWidth < 640;
     const horizontalPadding = isSmallScreen ? 16 : 48;
@@ -316,7 +363,6 @@ export const SecurePdfViewer = ({
     setResolvedTitle(title);
   }, [title]);
 
-  // Sync page input & persist reading progress
   useEffect(() => {
     setPageInput(String(currentPage));
     if (progressId && numPages > 0) {
@@ -324,7 +370,7 @@ export const SecurePdfViewer = ({
     }
   }, [currentPage, numPages, progressId]);
 
-  // Block Save/Print/View Source & enable clean keyboard shortcuts
+  // Block Save/Print/View Source & enable keyboard navigation
   useEffect(() => {
     const handleKeyDown = (e) => {
       const key = e.key?.toLowerCase();
@@ -383,6 +429,10 @@ export const SecurePdfViewer = ({
       setPdfDoc(null);
       setNumPages(0);
       setCurrentPage(1);
+      setResumedNotice(0);
+      if (scrollAreaRef.current) {
+        scrollAreaRef.current.scrollTop = 0;
+      }
 
       try {
         const res = await apiClient.get(streamUrl, {
@@ -415,7 +465,6 @@ export const SecurePdfViewer = ({
           return;
         }
 
-        // Measure first page natural dimensions for exact responsive fit-to-width
         try {
           const firstPage = await doc.getPage(1);
           const naturalViewport = firstPage.getViewport({ scale: 1 });
@@ -437,7 +486,6 @@ export const SecurePdfViewer = ({
         setPdfDoc(doc);
         setNumPages(doc.numPages);
 
-        // Auto-resume saved page if returning student
         if (progressId) {
           const saved = readSavedProgress(progressId);
           if (saved && saved.page > 1 && saved.page <= doc.numPages) {
@@ -521,75 +569,76 @@ export const SecurePdfViewer = ({
     <div
       ref={containerRef}
       onContextMenu={(e) => e.preventDefault()}
-      className={`secure-pdf-reader flex flex-col bg-[#16161B] text-white select-none ${
+      className={`secure-pdf-reader flex flex-col overflow-hidden select-none transition-colors duration-200 ${activeTheme.stageBg} ${
         isModal
-          ? 'h-[94dvh] w-full max-w-5xl overflow-hidden rounded-2xl border border-white/15 shadow-2xl sm:h-[90vh] sm:rounded-[26px]'
-          : 'min-h-[100dvh] w-full'
+          ? 'h-[94dvh] w-full max-w-5xl rounded-2xl border border-slate-200/80 shadow-2xl sm:h-[90vh] sm:rounded-3xl'
+          : 'h-[100dvh] w-full'
       }`}
     >
-      {/* Top Reading Progress Rail */}
-      <div className="h-[3px] w-full shrink-0 bg-white/10">
+      {/* Top Progress Rail (Sky → Royal Blue) */}
+      <div className="h-[3px] w-full shrink-0 bg-[#050C6C]/20">
         <div
-          className="h-full bg-gradient-to-r from-cobalt via-[#625FF8] to-limehl transition-all duration-300"
+          className="h-full bg-gradient-to-r from-[#0B66D1] via-[#0099FF] to-[#38BDF8] transition-all duration-300"
           style={{ width: `${readPct}%` }}
         />
       </div>
 
-      {/* Responsive Studio Toolbar */}
-      <header className="sticky top-0 z-30 shrink-0 border-b border-white/10 bg-[#1B1B22]/95 px-2.5 py-2 backdrop-blur-md sm:px-4 sm:py-2.5">
+      {/* Cohesive Deep-Navy Studio Toolbar */}
+      <header className="z-30 shrink-0 border-b border-white/10 bg-[#071038]/95 px-2.5 py-2 text-white backdrop-blur-md sm:px-4 sm:py-2.5">
         <div className="flex items-center justify-between gap-2">
           {/* Left: Back + Title */}
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             {onBack && (
               <button
+                type="button"
                 onClick={onBack}
-                className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs font-semibold text-stone-200 transition-colors hover:border-limehl/60 hover:bg-white/10 hover:text-white sm:px-3.5"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:border-[#0099FF] hover:bg-white/15"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
-                <span className="hidden xs:inline sm:inline">Back</span>
+                <span className="hidden sm:inline">Library</span>
               </button>
             )}
             <div className="min-w-0">
-              <h1 className="truncate font-display text-xs font-bold text-white sm:text-sm md:text-base">
+              <h1 className="truncate font-display text-xs font-bold text-white sm:text-sm md:text-[15px]">
                 {resolvedTitle}
               </h1>
-              <p className="flex items-center gap-1.5 text-[10px] font-medium text-limehl sm:text-[11px]">
+              <p className="flex items-center gap-1.5 text-[10px] font-semibold text-[#7DD3FC] sm:text-[11px]">
                 <Lock className="h-2.5 w-2.5 shrink-0 sm:h-3 sm:w-3" />
                 <span className="truncate">{badgeLabel}</span>
                 {numPages > 0 && (
-                  <span className="shrink-0 font-mono text-stone-400">&bull; {readPct}%</span>
+                  <span className="shrink-0 font-mono text-slate-300">&bull; {readPct}%</span>
                 )}
               </p>
             </div>
           </div>
 
-          {/* Right: Desktop full controls + Mobile quick theme/close */}
+          {/* Right: Controls */}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            {/* Desktop/Tablet Pack Switcher */}
+            {/* Desktop Pack Switcher (Questions | Solutions) */}
             {headerControls && <div className="hidden sm:block">{headerControls}</div>}
 
-            {/* Mobile single-tap Reading Mode toggle (Paper / Sepia / Night) */}
+            {/* Mobile Reading Mode Cycle */}
             <button
               type="button"
               onClick={cycleTheme}
-              className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2.5 py-1.5 text-[11px] font-semibold text-stone-200 hover:bg-white/10 md:hidden"
+              className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-white/15 md:hidden"
               title={`Reading mode: ${activeTheme.label} (tap to switch)`}
             >
-              <ActiveThemeIcon className="h-3.5 w-3.5 text-limehl" />
+              <ActiveThemeIcon className="h-3.5 w-3.5 text-[#38BDF8]" />
               <span className="hidden sm:inline">{activeTheme.label}</span>
             </button>
 
-            {/* Desktop Reading Comfort Mode Switcher */}
-            <div className="hidden items-center gap-0.5 rounded-full border border-white/15 bg-white/5 p-0.5 md:flex">
+            {/* Desktop Reading Mode Pills */}
+            <div className="hidden items-center gap-0.5 rounded-full border border-white/15 bg-white/10 p-0.5 md:flex">
               {THEMES.map(({ key, label, icon: Icon }) => (
                 <button
                   key={key}
                   type="button"
                   onClick={() => setTheme(key)}
-                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all ${
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition-all ${
                     theme === key
-                      ? 'bg-limehl text-ink shadow-sm'
-                      : 'text-stone-300 hover:text-white'
+                      ? 'bg-[#0099FF] text-[#050C6C] shadow-sm'
+                      : 'text-slate-200 hover:text-white'
                   }`}
                   title={`${label} reading mode`}
                 >
@@ -599,13 +648,14 @@ export const SecurePdfViewer = ({
               ))}
             </div>
 
-            {/* Desktop Page Jump & Prev/Next */}
+            {/* Desktop Page Navigation */}
             {numPages > 0 && (
-              <div className="hidden items-center gap-1 rounded-full border border-white/15 bg-white/5 px-1.5 py-1 sm:flex">
+              <div className="hidden items-center gap-1 rounded-full border border-white/15 bg-white/10 px-1.5 py-1 sm:flex">
                 <button
+                  type="button"
                   onClick={() => scrollToPage(currentPage - 1)}
                   disabled={currentPage <= 1}
-                  className="rounded-full p-1 text-stone-300 hover:bg-white/10 hover:text-white disabled:opacity-35"
+                  className="rounded-full p-1 text-slate-200 hover:bg-white/15 hover:text-white disabled:opacity-35"
                   title="Previous page (Left Arrow)"
                 >
                   <ChevronLeft className="h-4 w-4" />
@@ -617,15 +667,16 @@ export const SecurePdfViewer = ({
                     value={pageInput}
                     onChange={(e) => setPageInput(e.target.value)}
                     onBlur={handlePageSubmit}
-                    className="w-8 rounded bg-white/10 py-0.5 text-center font-mono text-xs font-semibold text-white focus:bg-white/20 focus:outline-none"
+                    className="w-8 rounded-md bg-white/15 py-0.5 text-center font-mono text-xs font-bold text-white focus:bg-white/25 focus:outline-none"
                     aria-label="Current page"
                   />
-                  <span className="font-mono text-xs text-stone-400">/ {numPages}</span>
+                  <span className="font-mono text-xs text-slate-300">/ {numPages}</span>
                 </form>
                 <button
+                  type="button"
                   onClick={() => scrollToPage(currentPage + 1)}
                   disabled={currentPage >= numPages}
-                  className="rounded-full p-1 text-stone-300 hover:bg-white/10 hover:text-white disabled:opacity-35"
+                  className="rounded-full p-1 text-slate-200 hover:bg-white/15 hover:text-white disabled:opacity-35"
                   title="Next page (Right Arrow)"
                 >
                   <ChevronRight className="h-4 w-4" />
@@ -633,11 +684,12 @@ export const SecurePdfViewer = ({
               </div>
             )}
 
-            {/* Desktop Zoom + Fit-Width Controls */}
-            <div className="hidden items-center gap-0.5 rounded-full border border-white/15 bg-white/5 px-1.5 py-1 sm:flex">
+            {/* Desktop Zoom + Fit Width */}
+            <div className="hidden items-center gap-0.5 rounded-full border border-white/15 bg-white/10 px-1.5 py-1 sm:flex">
               <button
+                type="button"
                 onClick={zoomOut}
-                className="rounded-full p-1 text-stone-300 hover:bg-white/10 hover:text-white"
+                className="rounded-full p-1 text-slate-200 hover:bg-white/15 hover:text-white"
                 title="Zoom out (-)"
               >
                 <ZoomOut className="h-4 w-4" />
@@ -645,18 +697,19 @@ export const SecurePdfViewer = ({
               <button
                 type="button"
                 onClick={fitToScreen}
-                className={`min-w-[46px] rounded-full px-1.5 py-0.5 text-center font-mono text-xs font-semibold transition-colors ${
+                className={`min-w-[44px] rounded-full px-1.5 py-0.5 text-center font-mono text-xs font-bold transition-colors ${
                   isFitWidth
-                    ? 'text-limehl'
-                    : 'text-stone-200 hover:bg-white/10 hover:text-white'
+                    ? 'text-[#38BDF8]'
+                    : 'text-slate-100 hover:bg-white/15 hover:text-white'
                 }`}
                 title="Fit to screen width (0)"
               >
                 {isFitWidth ? 'Fit' : `${Math.round(zoomMultiplier * 100)}%`}
               </button>
               <button
+                type="button"
                 onClick={zoomIn}
-                className="rounded-full p-1 text-stone-300 hover:bg-white/10 hover:text-white"
+                className="rounded-full p-1 text-slate-200 hover:bg-white/15 hover:text-white"
                 title="Zoom in (+)"
               >
                 <ZoomIn className="h-4 w-4" />
@@ -665,8 +718,9 @@ export const SecurePdfViewer = ({
 
             {!isModal && (
               <button
+                type="button"
                 onClick={toggleFullscreen}
-                className="hidden rounded-full border border-white/15 bg-white/5 p-2 text-stone-300 hover:bg-white/10 hover:text-white lg:inline-flex"
+                className="hidden rounded-full border border-white/15 bg-white/10 p-2 text-slate-200 hover:bg-white/15 hover:text-white lg:inline-flex"
                 title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
               >
                 {isFullscreen ? (
@@ -679,8 +733,9 @@ export const SecurePdfViewer = ({
 
             {onClose && (
               <button
+                type="button"
                 onClick={onClose}
-                className="inline-flex rounded-full border border-white/15 bg-white/10 p-1.5 text-stone-200 hover:bg-white/20 hover:text-white sm:p-2"
+                className="inline-flex rounded-full border border-white/15 bg-white/10 p-1.5 text-white hover:bg-white/20 sm:p-2"
                 title="Close preview (Esc)"
               >
                 <X className="h-4 w-4" />
@@ -689,7 +744,7 @@ export const SecurePdfViewer = ({
           </div>
         </div>
 
-        {/* Mobile Secondary Strip: Questions | Solutions Switcher when bundled */}
+        {/* Mobile Secondary Strip: Questions | Solutions Switcher */}
         {headerControls && (
           <div className="mt-2 flex items-center justify-center border-t border-white/10 pt-2 sm:hidden">
             {headerControls}
@@ -697,41 +752,55 @@ export const SecurePdfViewer = ({
         )}
       </header>
 
-      {/* Scrollable High-Clarity Canvas Area (supports horizontal pan when zoomed in) */}
+      {/* Independent Scrollable Reading Stage */}
       <div
         ref={scrollAreaRef}
-        className="flex-1 overflow-auto px-2 py-3 sm:px-6 sm:py-6"
+        className="flex-1 overflow-auto px-2 py-4 sm:px-6 sm:py-7"
         style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-x pan-y' }}
       >
         {loading ? (
-          <div className="flex min-h-[55vh] flex-col items-center justify-center">
-            <Loader label="Rendering high-clarity pages..." />
+          <div className="mx-auto flex min-h-[55vh] max-w-2xl flex-col items-center justify-center gap-4 px-4">
+            <div className="w-full max-w-[460px] rounded-2xl border border-slate-200/80 bg-white/90 p-6 shadow-md">
+              <div className="flex flex-col items-center justify-center gap-3 py-16">
+                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#EBF5FF] text-[#0B66D1]">
+                  <Loader2 className="h-6 w-6 animate-spin" />
+                </span>
+                <p className="font-display text-sm font-bold text-[#050C6C]">
+                  Preparing high-clarity pages...
+                </p>
+                <p className="text-xs text-slate-500">
+                  Verifying your protected student session
+                </p>
+              </div>
+            </div>
           </div>
         ) : error ? (
-          <div className="mx-auto my-12 max-w-md rounded-2xl border border-red-500/30 bg-red-950/50 p-6 text-center">
-            <p className="text-sm font-semibold text-red-200">{error}</p>
+          <div className="mx-auto my-12 max-w-md rounded-3xl border border-rose-200 bg-white p-7 text-center shadow-lg">
+            <p className="text-sm font-bold text-rose-700">{error}</p>
             {onBack && (
-              <Button variant="secondary" size="sm" onClick={onBack} className="mt-4">
+              <Button variant="primary" size="sm" onClick={onBack} className="mt-5">
                 Back to My Library
               </Button>
             )}
           </div>
         ) : (
-          <div className="mx-auto flex w-fit min-w-full flex-col items-center gap-4 pb-20 sm:gap-6 sm:pb-10">
+          <div className="mx-auto flex w-fit min-w-full flex-col items-center gap-5 pb-12 sm:gap-7">
             <div className="flex flex-wrap items-center justify-center gap-2 px-1">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[10px] font-medium text-stone-300 sm:text-[11px]">
-                <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-limehl" />
+              <div
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 text-[10px] font-semibold sm:text-[11px] ${activeTheme.noticePill}`}
+              >
+                <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#0B66D1]" />
                 <span className="sm:hidden">
-                  Double-tap page to zoom &bull; View-only protected
+                  Double-tap to zoom &bull; View-only protected
                 </span>
                 <span className="hidden sm:inline">
-                  High-Clarity Protected Reader &bull; Downloading &amp; printing disabled &bull;
-                  Use &larr;/&rarr; keys or double-click to zoom
+                  Protected Online Reader &bull; Downloading &amp; printing disabled &bull;
+                  &larr;/&rarr; keys or double-click to zoom
                 </span>
               </div>
 
               {resumedNotice > 1 && (
-                <div className="animate-fade-in-scale inline-flex items-center gap-1.5 rounded-full bg-cobalt px-3 py-1 text-[11px] font-semibold text-white">
+                <div className="animate-fade-in-scale inline-flex items-center gap-1.5 rounded-full bg-[#0099FF] px-3.5 py-1 text-[11px] font-bold text-[#050C6C] shadow-sm">
                   Resumed at Page {resumedNotice}
                 </div>
               )}
@@ -739,13 +808,14 @@ export const SecurePdfViewer = ({
 
             {Array.from({ length: numPages }, (_, idx) => (
               <PdfPageCanvas
-                key={idx + 1}
+                key={`${streamUrl}-${idx + 1}`}
                 pdfDoc={pdfDoc}
+                scrollRootRef={scrollAreaRef}
                 pageNumber={idx + 1}
                 scale={effectiveScale}
                 basePageSize={basePageSize}
                 watermarkText={watermarkText}
-                canvasFilterClass={activeTheme.canvasClass}
+                activeTheme={activeTheme}
                 onVisible={setCurrentPage}
                 onDoubleTap={handleDoubleTapZoom}
               />
@@ -754,15 +824,15 @@ export const SecurePdfViewer = ({
         )}
       </div>
 
-      {/* Thumb-Friendly Bottom Control Dock for Mobile Screens */}
+      {/* Mobile Bottom Dock */}
       {!loading && !error && numPages > 0 && (
-        <div className="sticky bottom-0 z-30 flex items-center justify-between gap-2 border-t border-white/10 bg-[#1B1B22]/95 px-3 py-2 backdrop-blur-md sm:hidden">
-          {/* Page Navigation */}
+        <div className="z-30 flex shrink-0 items-center justify-between gap-2 border-t border-white/10 bg-[#071038]/95 px-3 py-2 text-white backdrop-blur-md sm:hidden">
           <div className="flex items-center gap-1">
             <button
+              type="button"
               onClick={() => scrollToPage(currentPage - 1)}
               disabled={currentPage <= 1}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-stone-200 active:bg-white/15 disabled:opacity-35"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white active:bg-white/20 disabled:opacity-35"
               aria-label="Previous page"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -774,26 +844,27 @@ export const SecurePdfViewer = ({
                 value={pageInput}
                 onChange={(e) => setPageInput(e.target.value)}
                 onBlur={handlePageSubmit}
-                className="w-9 rounded-lg bg-white/10 py-1 text-center font-mono text-xs font-bold text-white focus:bg-white/20 focus:outline-none"
+                className="w-9 rounded-lg bg-white/15 py-1 text-center font-mono text-xs font-bold text-white focus:bg-white/25 focus:outline-none"
                 aria-label="Jump to page"
               />
-              <span className="font-mono text-xs text-stone-400">/ {numPages}</span>
+              <span className="font-mono text-xs text-slate-300">/ {numPages}</span>
             </form>
             <button
+              type="button"
               onClick={() => scrollToPage(currentPage + 1)}
               disabled={currentPage >= numPages}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-stone-200 active:bg-white/15 disabled:opacity-35"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white active:bg-white/20 disabled:opacity-35"
               aria-label="Next page"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
 
-          {/* Mobile Zoom & Fit-Width */}
           <div className="flex items-center gap-1">
             <button
+              type="button"
               onClick={zoomOut}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-stone-200 active:bg-white/15"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white active:bg-white/20"
               aria-label="Zoom out"
             >
               <ZoomOut className="h-4 w-4" />
@@ -803,8 +874,8 @@ export const SecurePdfViewer = ({
               onClick={fitToScreen}
               className={`inline-flex h-9 items-center gap-1 rounded-full border px-2.5 font-mono text-[11px] font-bold transition-colors ${
                 isFitWidth
-                  ? 'border-limehl/50 bg-limehl/15 text-limehl'
-                  : 'border-white/15 bg-white/5 text-stone-200 active:bg-white/15'
+                  ? 'border-[#0099FF] bg-[#0099FF] text-[#050C6C]'
+                  : 'border-white/15 bg-white/10 text-white active:bg-white/20'
               }`}
               aria-label="Fit to screen width"
             >
@@ -812,8 +883,9 @@ export const SecurePdfViewer = ({
               {isFitWidth ? 'Fit' : `${Math.round(zoomMultiplier * 100)}%`}
             </button>
             <button
+              type="button"
               onClick={zoomIn}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-stone-200 active:bg-white/15"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white active:bg-white/20"
               aria-label="Zoom in"
             >
               <ZoomIn className="h-4 w-4" />

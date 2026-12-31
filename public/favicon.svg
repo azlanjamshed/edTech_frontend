@@ -1,5 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect x="4" y="4" width="56" height="56" rx="16" fill="#CFF7B3" stroke="#97DF6E" stroke-width="3"/>
-  <path d="M18 22.5C18 20.567 19.567 19 21.5 19H29C30.6569 19 32 20.3431 32 22V45C32 43.3431 30.6569 42 29 42H21.5C19.567 42 18 40.433 18 38.5V22.5Z" stroke="#2E1E99" stroke-width="3.4" stroke-linejoin="round"/>
-  <path d="M46 22.5C46 20.567 44.433 19 42.5 19H35C33.3431 19 32 20.3431 32 22V45C32 43.3431 33.3431 42 35 42H42.5C44.433 42 46 40.433 46 38.5V22.5Z" stroke="#2E1E99" stroke-width="3.4" stroke-linejoin="round"/>
+  <defs>
+    <clipPath id="badgeClip">
+      <circle cx="32" cy="32" r="30" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#badgeClip)">
+    <circle cx="32" cy="32" r="30" fill="#050C6C" />
+    <circle cx="52" cy="12" r="22" fill="#0099FF" />
+  </g>
+  <path
+    d="M19 23.5C19 21.567 20.567 20 22.5 20H29.5C30.8807 20 32 21.1193 32 22.5V44C32 42.6193 30.8807 41.5 29.5 41.5H22.5C20.567 41.5 19 39.933 19 38V23.5Z"
+    stroke="#FFFFFF"
+    stroke-width="3.2"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M45 23.5C45 21.567 43.433 20 41.5 20H34.5C33.1193 20 32 21.1193 32 22.5V44C32 42.6193 33.1193 41.5 34.5 41.5H41.5C43.433 41.5 45 39.933 45 38V23.5Z"
+    stroke="#FFFFFF"
+    stroke-width="3.2"
+    stroke-linejoin="round"
+  />
 </svg>
